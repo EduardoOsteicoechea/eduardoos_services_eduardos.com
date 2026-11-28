@@ -10,67 +10,68 @@ import (
 )
 
 type App struct {
-	cfg              config
-	log              *slog.Logger
-	store            DataStore
-	scrib            ScribStore
-	scribStreak      ScribStreakStore
-	pamphlet         PamphletStore
-	mailer           Mailer
-	chat             map[string]ChatClient
-	audit            *auditStore
-	dummyHash        string
-	loginIPLimit     *limiter
-	loginIDLimit     *limiter
-	registerLimit    *limiter
-	resendIPLimit    *limiter
-	resendIDLimit    *limiter
-	resetIPLimit     *limiter
-	resetIDLimit     *limiter
-	refreshLimit     *limiter
-	profileLimit     *limiter
-	emailAdminLimit  *limiter
-	emailSiteLimit   *limiter
-	aiAdminLimit     *limiter
-	aiSiteLimit      *limiter
-	chatIPLimit      *limiter
-	chatUserLimit    *limiter
-	voice            *voiceManager
-	voiceSTT         STTEngine
-	voiceTTS         TTSEngine
-	voiceIPLimit     *limiter
-	voiceUserLimit   *limiter
-	voiceSpeakLimit  *limiter
-	voiceInterpret   *limiter
-	inviteOTPLimit   *limiter
-	inviteVerifyLim  *limiter
-	apiKeyLimit      *limiter
-	ordinatoLimit    *limiter
-	publisherLimit   *limiter
-	revisionOCRLimit     *limiter
-	progressOCRLimit     *limiter
-	materialExtractLimit *limiter
-	ereport          *ereportFS
-	evoiceMeta       evoiceMetaStore
-	evoiceFS         *evoiceFS
-	evoiceJobs       *evoiceJobStore
-	homescool        HomescoolStore
-	progress         HomescoolProgressStore
-	eoschoolCurriculum     EoschoolCurriculumProgressStore
-	curriculumMaterials    EoschoolCurriculumMaterialsStore
-	curriculumMaterialsFS  *eoschoolCurriculumMaterialsFS
-	eoschoolStudentsFS     *eoschoolCurriculumStudentsFS
-	curriculumTutors       EoschoolCurriculumTutorStore
-	progressFS             *homescoolProgressFS
-	eoproject              eoprojectStore
-	eoprojectFS            *eoprojectFS
-	eeyes                  eeyesStore
-	eeyesFS                *eeyesFS
-	eeyesPairIPLimit       *limiter
-	eeyesWake              *eeyesWaker
-	eeyesCollapseMu        sync.Mutex
-	failClosedEnt          bool
-	sessionCache           *sessionCache
+	cfg                   config
+	log                   *slog.Logger
+	store                 DataStore
+	scrib                 ScribStore
+	scribStreak           ScribStreakStore
+	pamphlet              PamphletStore
+	mailer                Mailer
+	chat                  map[string]ChatClient
+	audit                 *auditStore
+	dummyHash             string
+	loginIPLimit          *limiter
+	loginIDLimit          *limiter
+	registerLimit         *limiter
+	resendIPLimit         *limiter
+	resendIDLimit         *limiter
+	resetIPLimit          *limiter
+	resetIDLimit          *limiter
+	refreshLimit          *limiter
+	profileLimit          *limiter
+	emailAdminLimit       *limiter
+	emailSiteLimit        *limiter
+	aiAdminLimit          *limiter
+	aiSiteLimit           *limiter
+	chatIPLimit           *limiter
+	chatUserLimit         *limiter
+	voice                 *voiceManager
+	voiceSTT              STTEngine
+	voiceTTS              TTSEngine
+	voiceIPLimit          *limiter
+	voiceUserLimit        *limiter
+	voiceSpeakLimit       *limiter
+	voiceInterpret        *limiter
+	inviteOTPLimit        *limiter
+	inviteVerifyLim       *limiter
+	apiKeyLimit           *limiter
+	ordinatoLimit         *limiter
+	publisherLimit        *limiter
+	revisionOCRLimit      *limiter
+	progressOCRLimit      *limiter
+	materialExtractLimit  *limiter
+	ereport               *ereportFS
+	evoiceMeta            evoiceMetaStore
+	evoiceFS              *evoiceFS
+	evoiceJobs            *evoiceJobStore
+	homescool             HomescoolStore
+	progress              HomescoolProgressStore
+	eoschoolCurriculum    EoschoolCurriculumProgressStore
+	homeworkInk           EoschoolHomeworkInkStore
+	curriculumMaterials   EoschoolCurriculumMaterialsStore
+	curriculumMaterialsFS *eoschoolCurriculumMaterialsFS
+	eoschoolStudentsFS    *eoschoolCurriculumStudentsFS
+	curriculumTutors      EoschoolCurriculumTutorStore
+	progressFS            *homescoolProgressFS
+	eoproject             eoprojectStore
+	eoprojectFS           *eoprojectFS
+	eeyes                 eeyesStore
+	eeyesFS               *eeyesFS
+	eeyesPairIPLimit      *limiter
+	eeyesWake             *eeyesWaker
+	eeyesCollapseMu       sync.Mutex
+	failClosedEnt         bool
+	sessionCache          *sessionCache
 }
 
 func newApp(cfg config) *App {
@@ -131,16 +132,17 @@ func newAppWithStore(cfg config, store DataStore) *App {
 	_ = os.MkdirAll(cfg.EeyesMediaRoot, 0750)
 	dummy, _ := hashPassword(randomID(16))
 	app := &App{
-		cfg:              cfg,
-		log:              newJSONLogger(),
-		store:            store,
-		sessionCache:     newSessionCache(),
-		scrib:            openScribStore(store),
-		scribStreak:      openScribStreakStore(store),
-		pamphlet:         openPamphletStore(store, cfg.MediaRoot),
-		homescool:        openHomescoolStore(store, cfg.MediaRoot),
-		progress:           newHomescoolProgressStore(store),
+		cfg:                   cfg,
+		log:                   newJSONLogger(),
+		store:                 store,
+		sessionCache:          newSessionCache(),
+		scrib:                 openScribStore(store),
+		scribStreak:           openScribStreakStore(store),
+		pamphlet:              openPamphletStore(store, cfg.MediaRoot),
+		homescool:             openHomescoolStore(store, cfg.MediaRoot),
+		progress:              newHomescoolProgressStore(store),
 		eoschoolCurriculum:    newEoschoolCurriculumProgressStore(store),
+		homeworkInk:           newEoschoolHomeworkInkStore(store),
 		curriculumMaterials:   newEoschoolCurriculumMaterialsStore(store),
 		curriculumMaterialsFS: newEoschoolCurriculumMaterialsFS(cfg.MediaRoot),
 		eoschoolStudentsFS:    newEoschoolCurriculumStudentsFS(cfg.MediaRoot),
@@ -152,40 +154,40 @@ func newAppWithStore(cfg config, store DataStore) *App {
 		eeyesFS:               newEeyesFS(cfg.EeyesMediaRoot),
 		eeyesPairIPLimit:      newLimiter(15*time.Minute, 20),
 		eeyesWake:             newEeyesWaker(),
-		mailer:           smtpMailer{cfg: cfg},
-		chat:             map[string]ChatClient{},
-		audit:            newAuditStore(),
-		dummyHash:        dummy,
-		loginIPLimit:     newLimiter(15*time.Minute, 5),
-		loginIDLimit:     newLimiter(15*time.Minute, 5),
-		registerLimit:    newLimiter(time.Hour, 3),
-		resendIPLimit:    newLimiter(time.Hour, 3),
-		resendIDLimit:    newLimiter(time.Hour, 3),
-		resetIPLimit:     newLimiter(time.Hour, 3),
-		resetIDLimit:     newLimiter(time.Hour, 3),
-		refreshLimit:     newLimiter(time.Minute, 30),
-		profileLimit:     newLimiter(time.Hour, 20),
-		emailAdminLimit:  newLimiter(emailAdminWindow, 1),
-		emailSiteLimit:   newLimiter(emailSiteWindow, emailSiteMax),
-		aiAdminLimit:     newLimiter(aiAdminWindow, aiAdminMax),
-		aiSiteLimit:      newLimiter(aiSiteWindow, aiSiteMax),
-		chatIPLimit:      newLimiter(publicChatWindow, publicChatIPMax),
-		chatUserLimit:    newLimiter(publicChatWindow, publicChatUserMax),
-		voiceIPLimit:     newLimiter(voiceRateSpace, voiceIPMax),
-		voiceUserLimit:   newLimiter(voiceRateSpace, voiceUserMax),
-		voiceSpeakLimit:  newLimiter(voiceRateSpace, voiceSpeakMax),
-		voiceInterpret:   newLimiter(voiceRateSpace, voiceInterpretMax),
-		inviteOTPLimit:   newLimiter(time.Hour, 8),
-		inviteVerifyLim:  newLimiter(15*time.Minute, 10),
-		apiKeyLimit:      newLimiter(time.Minute, apiKeyRatePerMin),
-		ordinatoLimit:    newLimiter(ordinatoProxyWindow, ordinatoProxyMax),
-		publisherLimit:   newLimiter(publisherProxyWindow, publisherProxyMax),
-		revisionOCRLimit:     newLimiter(homescoolRevisionOCRWindow, homescoolRevisionOCRUserMax),
-		progressOCRLimit:     newLimiter(homescoolProgressOCRWindow, homescoolProgressOCRUserMax),
-		materialExtractLimit: newLimiter(eoschoolMaterialExtractWindow, eoschoolMaterialExtractUserMax),
-		ereport:          newEreportFS(cfg.EreportMediaRoot),
-		evoiceMeta:       newEvoiceMetaFromStore(store),
-		evoiceFS:         newEvoiceFS(cfg.EvoiceMediaRoot),
+		mailer:                smtpMailer{cfg: cfg},
+		chat:                  map[string]ChatClient{},
+		audit:                 newAuditStore(),
+		dummyHash:             dummy,
+		loginIPLimit:          newLimiter(15*time.Minute, 5),
+		loginIDLimit:          newLimiter(15*time.Minute, 5),
+		registerLimit:         newLimiter(time.Hour, 3),
+		resendIPLimit:         newLimiter(time.Hour, 3),
+		resendIDLimit:         newLimiter(time.Hour, 3),
+		resetIPLimit:          newLimiter(time.Hour, 3),
+		resetIDLimit:          newLimiter(time.Hour, 3),
+		refreshLimit:          newLimiter(time.Minute, 30),
+		profileLimit:          newLimiter(time.Hour, 20),
+		emailAdminLimit:       newLimiter(emailAdminWindow, 1),
+		emailSiteLimit:        newLimiter(emailSiteWindow, emailSiteMax),
+		aiAdminLimit:          newLimiter(aiAdminWindow, aiAdminMax),
+		aiSiteLimit:           newLimiter(aiSiteWindow, aiSiteMax),
+		chatIPLimit:           newLimiter(publicChatWindow, publicChatIPMax),
+		chatUserLimit:         newLimiter(publicChatWindow, publicChatUserMax),
+		voiceIPLimit:          newLimiter(voiceRateSpace, voiceIPMax),
+		voiceUserLimit:        newLimiter(voiceRateSpace, voiceUserMax),
+		voiceSpeakLimit:       newLimiter(voiceRateSpace, voiceSpeakMax),
+		voiceInterpret:        newLimiter(voiceRateSpace, voiceInterpretMax),
+		inviteOTPLimit:        newLimiter(time.Hour, 8),
+		inviteVerifyLim:       newLimiter(15*time.Minute, 10),
+		apiKeyLimit:           newLimiter(time.Minute, apiKeyRatePerMin),
+		ordinatoLimit:         newLimiter(ordinatoProxyWindow, ordinatoProxyMax),
+		publisherLimit:        newLimiter(publisherProxyWindow, publisherProxyMax),
+		revisionOCRLimit:      newLimiter(homescoolRevisionOCRWindow, homescoolRevisionOCRUserMax),
+		progressOCRLimit:      newLimiter(homescoolProgressOCRWindow, homescoolProgressOCRUserMax),
+		materialExtractLimit:  newLimiter(eoschoolMaterialExtractWindow, eoschoolMaterialExtractUserMax),
+		ereport:               newEreportFS(cfg.EreportMediaRoot),
+		evoiceMeta:            newEvoiceMetaFromStore(store),
+		evoiceFS:              newEvoiceFS(cfg.EvoiceMediaRoot),
 	}
 	app.evoiceJobs = newEvoiceJobStore(resolveEvoiceRunner(cfg), app.evoiceMeta, app.evoiceFS, app.log, cfg.MustLog)
 	app.voice, app.voiceSTT, app.voiceTTS = resolveVoice(cfg, app.log)
@@ -489,6 +491,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/eoschool/curriculum/materials/{id}", a.deleteEoschoolCurriculumMaterialHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/materials/{id}/file", a.getEoschoolCurriculumMaterialFileHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/materials/{id}/thumb", a.getEoschoolCurriculumMaterialThumbHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework", a.getEoschoolHomeworkHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/homework", a.putEoschoolHomeworkHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/day-preview", a.postEoschoolMPPECurriculumDayPreviewHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/class-retry", a.postEoschoolClassRetryPDFHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/week-preview", a.postEoschoolMPPECurriculumWeekPreviewHandler)

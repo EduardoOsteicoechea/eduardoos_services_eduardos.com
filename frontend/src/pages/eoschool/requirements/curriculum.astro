@@ -563,6 +563,16 @@ function weekForPlanDay(planDay: number): number {
             <div data-curriculum-modal-aprendizajes></div>
           </section>
 
+          <section class="eoschool-curriculum-modal__row" aria-label="Hojas de tarea" data-curriculum-homework hidden>
+            <h3 class="eoschool-curriculum-modal__row-title">Hojas</h3>
+            <div class="eoschool-homework__tools" data-curriculum-homework-tools data-tool="pen">
+              <button type="button" class="eoschool-homework__tool" data-homework-tool="pen" aria-pressed="true">Lápiz</button>
+              <button type="button" class="eoschool-homework__tool" data-homework-tool="eraser" aria-pressed="false">Goma</button>
+            </div>
+            <div class="eoschool-homework__tabs" data-curriculum-homework-tabs role="tablist" aria-label="Hojas de la materia"></div>
+            <div class="eoschool-homework__stage" data-curriculum-homework-stage></div>
+          </section>
+
           <section class="eoschool-curriculum-modal__row eoschool-curriculum-modal__row--plain" aria-label="PDF del día">
             <div class="eoschool-curriculum-modal__panel-actions">
               <button type="button" class="eoschool-curriculum-modal__download" data-curriculum-modal-preview disabled>
@@ -2386,6 +2396,66 @@ function weekForPlanDay(planDay: number): number {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+  }
+
+  .eoschool-homework__tools,
+  .eoschool-homework__tabs,
+  .eoschool-homework__stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-homework__stage {
+    overflow: hidden;
+  }
+
+  .eoschool-homework__tool,
+  .eoschool-homework__sheet-tab {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-md);
+  }
+
+  .eoschool-homework__tool[aria-pressed="true"],
+  .eoschool-homework__sheet-tab[aria-selected="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .eoschool-homework__fit {
+    overflow: hidden;
+  }
+
+  .eoschool-homework__sheet {
+    position: relative;
+    width: 27.94cm;
+    height: 21.59cm;
+    background: #ffffff;
+    touch-action: none;
+  }
+
+  .eoschool-homework__bg {
+    pointer-events: none;
+  }
+
+  .eoschool-homework__bg svg,
+  .eoschool-homework__ink {
+    display: block;
+    width: 27.94cm;
+    height: 21.59cm;
+  }
+
+  .eoschool-homework__ink {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
   }
 
   .eoschool-curriculum-materials {

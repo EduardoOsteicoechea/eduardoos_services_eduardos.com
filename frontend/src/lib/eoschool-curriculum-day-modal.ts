@@ -12,6 +12,7 @@ import { DEFAULT_CURRICULUM_STUDENT_KEY } from "./eoschool-curriculum-api";
 import { dayPacketHref, dayPacketName } from "./eoschool-day38-packet";
 import { mustLog } from "./dev-log";
 import { dayHasActivityPhotos, printCardEvaluations, renderCurriculumActivity } from "./eoschool-curriculum-activity";
+import { fitSheet, showCurriculumHomework } from "./eoschool-homework-sheet";
 
 let sheetCache: Map<string, MppeCurriculumDaySheet> = new Map();
 let activePdfBytes: Uint8Array | null = null;
@@ -356,6 +357,7 @@ function activateTab(
   });
   setModalSectionContent(modal, card, sectionId, sheet);
   renderCurriculumActivity(modal, card, sectionId);
+  showCurriculumHomework(modal, card, sectionId);
 }
 
 export function bindCurriculumDayModalShell(modal: HTMLElement): void {

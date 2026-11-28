@@ -331,6 +331,21 @@ func (a *App) adminPOST(t *testing.T, path, body string) (*http.Request, *httpte
 	return a.authedPOST(t, "admin@eduardoos.com", path, body)
 }
 
+func (a *App) adminPUT(t *testing.T, path, body string) (*http.Request, *httptest.ResponseRecorder) {
+	t.Helper()
+	seed := httptest.NewRecorder()
+	sess, err := a.issueSession(seed, a.mustUser("admin@eduardoos.com"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPut, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", a.cfg.AllowedOrigins[0])
+	req.Header.Set("X-CSRF-Token", sess.CSRF)
+	copyCookies(req, seed)
+	return req, httptest.NewRecorder()
+}
+
 func (a *App) memberPOST(t *testing.T, path, body string) (*http.Request, *httptest.ResponseRecorder) {
 	t.Helper()
 	return a.authedPOST(t, "member@eduardoos.com", path, body)

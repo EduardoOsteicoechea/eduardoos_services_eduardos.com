@@ -321,6 +321,20 @@ func safeSchemaMigrations() []schemaMigration {
 				{Collection: colEeyesMedia, Keys: bson.D{{Key: "owner_id", Value: 1}, {Key: "created_at", Value: -1}}},
 			},
 		},
+		{
+			ID:          "019_eoschool_homework_ink",
+			Description: "Create eoschool homework ink SVGs (one doc per owner, student, day, subject, sheet)",
+			Collections: []string{colEoschoolHomeworkInk},
+			Indexes: []indexSpec{
+				{Collection: colEoschoolHomeworkInk, Keys: bson.D{
+					{Key: "owner_user_id", Value: 1},
+					{Key: "student_key", Value: 1},
+					{Key: "plan_day", Value: 1},
+					{Key: "section_id", Value: 1},
+					{Key: "sheet_index", Value: 1},
+				}, Unique: true},
+			},
+		},
 	}
 }
 
