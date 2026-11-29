@@ -8,6 +8,8 @@ import {
   homeworkColumns,
   homeworkInkAllowed,
   inkSvg,
+  inkSvgFromLayers,
+  layersFromInk,
   pathsFromInk,
 } from "./eoschool-homework-sheet";
 
@@ -55,4 +57,25 @@ describe("homework sheet geometry", () => {
     expect(loaded[0].points[1].y).toBeCloseTo(points[1].y, 2);
     expect(pathsFromInk(`<svg><path d="M 1 1 L 2 2"/><script></script></svg>`)).toHaveLength(1);
   });
+
+  it("keeps L1 L2 and L3 in separate groups", () => {
+    const [left] = homeworkColumns();
+    const point = { x: left.x + 6, y: left.y + 6 };
+    const path = { d: pathD(point), width: 0.45, points: [point, { x: point.x + 4, y: point.y }] };
+    const saved = inkSvgFromLayers({
+      original: [path],
+      translation1: [],
+      translation2: [{ ...path, d: pathD({ x: point.x + 8, y: point.y + 8 }) }],
+    });
+    const loaded = layersFromInk(saved);
+    expect(loaded.original).toHaveLength(1);
+    expect(loaded.translation1).toHaveLength(0);
+    expect(loaded.translation2).toHaveLength(1);
+    expect(saved).toContain('data-layer="original"');
+    expect(saved).toContain('data-layer="translation2"');
+  });
 });
+
+function pathD(point: { x: number; y: number }): string {
+  return `M ${point.x.toFixed(2)} ${point.y.toFixed(2)} L ${(point.x + 4).toFixed(2)} ${(point.y + 4).toFixed(2)}`;
+}

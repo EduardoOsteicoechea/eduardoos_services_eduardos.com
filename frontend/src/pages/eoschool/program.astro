@@ -1,21 +1,18 @@
 ---
-const target = "/eoschool/requirements/curriculum?mode=browse";
+const to = "/homeschoolvzla/programadevzla";
 ---
-
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content={`0;url=${target}`} />
-    <link rel="canonical" href={target} />
-    <title>Abriendo programa…</title>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={to} />
+    <title>Abriendo…</title>
   </head>
   <body>
-    <p><a id="eoschool-redirect" href={target}>Continuar al programa</a></p>
-    <script>
-      const a = document.getElementById("eoschool-redirect");
-      const href = a?.getAttribute("href");
-      if (href) location.replace(href);
+    <p><a href={to}>Continuar</a></p>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to);
     </script>
   </body>
 </html>

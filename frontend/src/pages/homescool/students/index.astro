@@ -1,65 +1,18 @@
 ---
-import Layout from "../../../layouts/Layout.astro";
+const to = "/homeschoolvzla/gestionarestudiantes";
 ---
-
-<Layout title="Students" page="homescool-students" robots="noindex,nofollow">
-  <Fragment slot="dhs">
-    <a class="dhs-action" href="/homescool" data-route title="Hub" aria-label="Hub">
-      <span class="icon-btn" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
-      Hub
-    </a>
-    <a class="dhs-action" href="/homescool/register-student" data-route title="Register" aria-label="Register">
-      <span class="icon-btn" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">person_add</span></span>
-      Register
-    </a>
-  </Fragment>
-
-  <section class="product-dash" data-students>
-    <p class="status" data-banner>Loading…</p>
-    <div data-gate hidden class="product-gate"><p class="hint">Teacher subscription required.</p></div>
-    <ul class="product-list" data-list hidden></ul>
-  </section>
-</Layout>
-
-<script>
-  import { fetchHomescoolStudents } from "../../../lib/homescool";
-  import { apiFail, onAstroPageLoad, requireService, setHidden } from "../../../lib/productGate";
-
-  onAstroPageLoad("homescool-students", async () => {
-    const root = document.querySelector("[data-students]");
-    const banner = root?.querySelector("[data-banner]");
-    const gate = root?.querySelector("[data-gate]");
-    const list = root?.querySelector("[data-list]");
-    if (banner instanceof HTMLElement) {
-      banner.hidden = false;
-      banner.textContent = "Loading…";
-    }
-    const result = await requireService("homescool", { requireSubscription: true });
-    if (!result.sessionOk || !result.access.allowed) {
-      if (banner instanceof HTMLElement) {
-        banner.textContent = result.sessionOk ? "Teacher subscription required." : "Sign in required.";
-      }
-      setHidden(gate, false);
-      setHidden(list, true);
-      return;
-    }
-    setHidden(gate, true);
-    setHidden(list, false);
-    const rows = await fetchHomescoolStudents();
-    if (rows.error) {
-      apiFail(rows.error, { requestId: rows.requestId });
-    } else if (list instanceof HTMLElement) {
-      if (banner instanceof HTMLElement) banner.textContent = `${rows.students.length} student(s)`;
-      list.replaceChildren();
-      for (const s of rows.students) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = `/homescool/students/workspace?slug=${encodeURIComponent(s.studentSlug)}`;
-        a.dataset.route = "";
-        a.textContent = `${s.studentEmail} (${s.studentSlug})`;
-        li.appendChild(a);
-        list.appendChild(li);
-      }
-    }
-  });
-</script>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={to} />
+    <title>Abriendo…</title>
+  </head>
+  <body>
+    <p><a href={to}>Continuar</a></p>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to);
+    </script>
+  </body>
+</html>

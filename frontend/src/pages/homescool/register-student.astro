@@ -1,53 +1,18 @@
 ---
-import Layout from "../../layouts/Layout.astro";
+const to = "/homeschoolvzla/registrarestudiante";
 ---
-
-<Layout title="Register student" page="homescool-register" robots="noindex,nofollow">
-  <Fragment slot="dhs">
-    <a class="dhs-action" href="/homescool/students" data-route title="Students" aria-label="Students">
-      <span class="icon-btn" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
-      Students
-    </a>
-  </Fragment>
-
-  <section class="product-dash">
-    <p class="status" data-banner>Enter the student email to send an invite link.</p>
-    <form class="product-form" data-register>
-      <label>Student email <input name="studentEmail" type="email" required /></label>
-      <label>Display name <input name="displayName" maxlength="120" /></label>
-      <button class="btn btn--primary" type="submit">Register</button>
-    </form>
-    <p class="hint" data-result hidden></p>
-  </section>
-</Layout>
-
-<script>
-  import { registerHomescoolStudent } from "../../lib/homescool";
-  import { apiFail, onAstroPageLoad, requireService } from "../../lib/productGate";
-
-  onAstroPageLoad("homescool-register", async () => {
-    const resultEl = document.querySelector("[data-result]");
-    const gate = await requireService("homescool", { requireSubscription: true });
-    if (!gate.sessionOk || !gate.access.allowed) {
-      apiFail(gate.sessionOk ? "Teacher subscription required." : "Sign in required.");
-      return;
-    }
-
-    document.querySelector("[data-register]")?.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const fd = new FormData(event.target as HTMLFormElement);
-      const res = await registerHomescoolStudent({
-        studentEmail: String(fd.get("studentEmail") || "").trim(),
-        displayName: String(fd.get("displayName") || "").trim() || undefined,
-      });
-      if (!res.student) {
-        apiFail(res.error || "Could not register student.", { requestId: res.requestId });
-        return;
-      }
-      if (resultEl instanceof HTMLElement) {
-        resultEl.hidden = false;
-        resultEl.textContent = `Registered ${res.student.studentEmail} (${res.student.studentSlug}).`;
-      }
-    });
-  });
-</script>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={to} />
+    <title>Abriendo…</title>
+  </head>
+  <body>
+    <p><a href={to}>Continuar</a></p>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to);
+    </script>
+  </body>
+</html>

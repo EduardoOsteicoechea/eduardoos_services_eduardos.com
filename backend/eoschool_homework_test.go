@@ -108,6 +108,50 @@ func TestHomeworkDay41SaveAndReload(t *testing.T) {
 	}
 }
 
+func TestHomeworkSectionListAndLock(t *testing.T) {
+	app := newTestApp(false)
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279.4 215.9"><path d="M 20 40 L 40 50"/></svg>`
+	body := `{"studentKey":"elias-osteicoechea","planDay":41,"section":"mat","sheet":1,"svg":` + jsonString(svg) + `}`
+	put, putRec := app.adminPUT(t, "/api/eoschool/curriculum/homework", body)
+	app.Handler().ServeHTTP(putRec, put)
+	if putRec.Code != http.StatusOK {
+		t.Fatalf("put %d %s", putRec.Code, putRec.Body.String())
+	}
+
+	listReq := httptest.NewRequest(http.MethodGet, "/api/eoschool/curriculum/homework?planDay=41&studentKey=elias-osteicoechea", nil)
+	for _, cookie := range put.Cookies() {
+		listReq.AddCookie(cookie)
+	}
+	listRec := httptest.NewRecorder()
+	app.Handler().ServeHTTP(listRec, listReq)
+	if listRec.Code != http.StatusOK || !strings.Contains(listRec.Body.String(), `"id":"mat"`) {
+		t.Fatalf("sections %d %s", listRec.Code, listRec.Body.String())
+	}
+
+	lockReq := httptest.NewRequest(http.MethodPost, "/api/eoschool/curriculum/homework/lock", strings.NewReader(`{"studentKey":"elias-osteicoechea","planDay":41,"section":"mat","locked":true}`))
+	lockReq.Header = put.Header.Clone()
+	for _, cookie := range put.Cookies() {
+		lockReq.AddCookie(cookie)
+	}
+	lockRec := httptest.NewRecorder()
+	app.Handler().ServeHTTP(lockRec, lockReq)
+	if lockRec.Code != http.StatusOK {
+		t.Fatalf("lock %d %s", lockRec.Code, lockRec.Body.String())
+	}
+
+	again, againRec := app.adminPUT(t, "/api/eoschool/curriculum/homework", body)
+	app.Handler().ServeHTTP(againRec, again)
+	if againRec.Code != http.StatusConflict {
+		t.Fatalf("locked put %d %s", againRec.Code, againRec.Body.String())
+	}
+
+	denied, deniedRec := app.memberPOST(t, "/api/eoschool/curriculum/homework/lock", `{"studentKey":"elias-osteicoechea","planDay":41,"section":"mat","locked":false}`)
+	app.Handler().ServeHTTP(deniedRec, denied)
+	if deniedRec.Code != http.StatusForbidden {
+		t.Fatalf("member unlock %d %s", deniedRec.Code, deniedRec.Body.String())
+	}
+}
+
 func jsonString(s string) string {
 	b, _ := json.Marshal(s)
 	return string(b)

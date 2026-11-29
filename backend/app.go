@@ -58,6 +58,7 @@ type App struct {
 	progress              HomescoolProgressStore
 	eoschoolCurriculum    EoschoolCurriculumProgressStore
 	homeworkInk           EoschoolHomeworkInkStore
+	homeworkLock          EoschoolHomeworkLockStore
 	curriculumMaterials   EoschoolCurriculumMaterialsStore
 	curriculumMaterialsFS *eoschoolCurriculumMaterialsFS
 	eoschoolStudentsFS    *eoschoolCurriculumStudentsFS
@@ -143,6 +144,7 @@ func newAppWithStore(cfg config, store DataStore) *App {
 		progress:              newHomescoolProgressStore(store),
 		eoschoolCurriculum:    newEoschoolCurriculumProgressStore(store),
 		homeworkInk:           newEoschoolHomeworkInkStore(store),
+		homeworkLock:          newEoschoolHomeworkLockStore(store),
 		curriculumMaterials:   newEoschoolCurriculumMaterialsStore(store),
 		curriculumMaterialsFS: newEoschoolCurriculumMaterialsFS(cfg.MediaRoot),
 		eoschoolStudentsFS:    newEoschoolCurriculumStudentsFS(cfg.MediaRoot),
@@ -493,6 +495,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /api/eoschool/curriculum/materials/{id}/thumb", a.getEoschoolCurriculumMaterialThumbHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework", a.getEoschoolHomeworkHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework", a.putEoschoolHomeworkHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/homework/lock", a.postEoschoolHomeworkLockHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/day-preview", a.postEoschoolMPPECurriculumDayPreviewHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/class-retry", a.postEoschoolClassRetryPDFHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/week-preview", a.postEoschoolMPPECurriculumWeekPreviewHandler)

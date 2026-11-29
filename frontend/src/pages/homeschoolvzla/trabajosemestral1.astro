@@ -1,0 +1,134 @@
+---
+import { Fragment } from "astro/jsx-runtime";
+import EoschoolDashBack from "../../components/EoschoolDashBack.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Trabajo semestral 1"
+  description="Enlace del PDF de evidencias del primer semestre."
+  page="eoschool-proyecto-semestral"
+  robots="noindex,nofollow"
+>
+  <Fragment slot="dhs">
+    <a class="dhs-action" href="/homeschoolvzla" data-route title="Dashboard" aria-label="Dashboard">
+      <span class="icon-btn" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span></span>
+      Dashboard
+    </a>
+  </Fragment>
+
+  <section class="product-dash page-span-all" data-proyecto-semestral data-semester="1">
+    <EoschoolDashBack />
+    <p class="status" data-banner>Cargando…</p>
+    <div data-gate hidden class="product-gate">
+      <p class="hint">Necesitas sesión y suscripción Homescool.</p>
+      <a class="button" href="/session" data-route>Sign in</a>
+    </div>
+    <article class="product-dash__card" data-authed hidden>
+      <h2 class="product-dash__card-title">Trabajo semestral 1</h2>
+      <p class="product-dash__card-desc">
+        El primer semestre es un PDF de unas 26 páginas, tope de 30. Aquí se guarda el enlace de Drive.
+      </p>
+      <label>
+        Estudiante
+        <select data-student-select></select>
+      </label>
+      <label>
+        Enlace del PDF, 1.er semestre
+        <input data-sem type="url" inputmode="url" autocomplete="off" placeholder="https://" />
+      </label>
+      <button type="button" class="button" data-save>Guardar enlace</button>
+      <p class="hint" data-status></p>
+    </article>
+  </section>
+</Layout>
+
+<script>
+  import {
+    fetchCurriculumProgress,
+    fetchCurriculumStudents,
+    putCurriculumSemesterWorks,
+    type CurriculumStudent,
+  } from "../../lib/eoschool-curriculum-api";
+  import { apiFail, onAstroPageLoad, requireService, setHidden } from "../../lib/productGate";
+
+  onAstroPageLoad("eoschool-proyecto-semestral", async () => {
+    const root = document.querySelector("[data-proyecto-semestral]");
+    const banner = root?.querySelector("[data-banner]");
+    const gate = root?.querySelector("[data-gate]");
+    const authed = root?.querySelector("[data-authed]");
+    const select = root?.querySelector<HTMLSelectElement>("[data-student-select]");
+    const statusEl = root?.querySelector("[data-status]");
+    if (banner instanceof HTMLElement) banner.textContent = "Cargando…";
+    const result = await requireService("homescool", { requireSubscription: true });
+    if (!result.sessionOk || !result.access.allowed) {
+      if (banner instanceof HTMLElement) {
+        banner.textContent = result.sessionOk ? "Necesitas suscripción Homescool." : "Inicia sesión para continuar.";
+      }
+      setHidden(gate, false);
+      setHidden(authed, true);
+      return;
+    }
+    if (banner instanceof HTMLElement) banner.hidden = true;
+    setHidden(gate, true);
+    setHidden(authed, false);
+    if (!select || !root) return;
+
+    const students = await fetchCurriculumStudents();
+    const list: CurriculumStudent[] = students.ok ? students.data.students : [];
+    select.replaceChildren();
+    for (const student of list) {
+      const option = document.createElement("option");
+      option.value = student.studentKey;
+      option.textContent = student.displayName || student.studentKey;
+      select.append(option);
+    }
+
+    const semester = Number(root.dataset.semester || "1");
+    const input = root.querySelector<HTMLInputElement>("[data-sem]");
+    let otherUrl = "";
+
+    async function load() {
+      const loaded = await fetchCurriculumProgress(select.value);
+      if (!loaded.ok) {
+        apiFail("No se pudieron leer los trabajos.", { requestId: loaded.requestId });
+        return;
+      }
+      const works = loaded.data.semesterWorks ?? [];
+      const other = semester === 1 ? 2 : 1;
+      if (input) input.value = works.find((work) => work.semester === semester)?.driveUrl ?? "";
+      otherUrl = works.find((work) => work.semester === other)?.driveUrl ?? "";
+    }
+
+    select.addEventListener("change", () => {
+      void load().catch((err: unknown) => {
+        apiFail(err instanceof Error ? err.message : "No se pudieron leer los trabajos.");
+      });
+    });
+    root.querySelector("[data-save]")?.addEventListener("click", () => {
+      const mine = input?.value.trim() ?? "";
+      const works = [
+        { semester, driveUrl: mine },
+        { semester: semester === 1 ? 2 : 1, driveUrl: otherUrl },
+      ].filter((work) => work.driveUrl !== "");
+      void putCurriculumSemesterWorks({ studentKey: select.value, works })
+        .then(() => {
+          if (statusEl) statusEl.textContent = mine ? "Enlace guardado." : "Sin enlace. Este trabajo queda pendiente.";
+        })
+        .catch((err: unknown) => {
+          const requestId = err && typeof err === "object" && "requestId" in err ? String((err as { requestId?: string }).requestId ?? "") : "";
+          apiFail(err instanceof Error ? err.message : "No se pudieron guardar los enlaces.", { requestId });
+        });
+    });
+    if (select.value) await load();
+  });
+</script>
+
+<style>
+  [data-proyecto-semestral] .product-dash__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+</style>

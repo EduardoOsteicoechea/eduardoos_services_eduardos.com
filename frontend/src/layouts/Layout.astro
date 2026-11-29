@@ -65,6 +65,7 @@ const isWorkspace =
 	htmlPage === "ereport-workspace" ||
   htmlPage === "ereport-invite" ||
   htmlPage === "homescool-workspace" ||
+  htmlPage === "homeschoolvzla-task" ||
   htmlPage === "latin-institutes" ||
   htmlPage === "scrib-sheet" ||
   /(?:^|-)workspace(?:-|$)/.test(htmlPage) ||
@@ -99,6 +100,10 @@ const showSiteFooter =
   !path.startsWith("/eapi") &&
   !path.startsWith("/ebim") &&
   path !== "/eoschool/requirements/curriculum" &&
+  path !== "/homeschoolvzla/vistageneral" &&
+  path !== "/homeschoolvzla/programadevzla" &&
+  path !== "/homeschoolvzla/comparaciondeprogramas" &&
+  path !== "/homeschoolvzla/carenciasdeprograma" &&
   htmlPage !== "pamphlet";
 const robots = robotsProp ?? (privateByDefault ? "noindex,nofollow" : "index,follow");
 const canonical = new URL(Astro.url.pathname, Astro.site).toString().replace(/\/$/, "") || "https://eduardoos.com";
@@ -494,7 +499,7 @@ const jsonLdString =
               <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
               eBim
             </a>
-            <a href="/eoschool" data-route data-service="homescool" class="sidebar-nav--locked" aria-disabled="true" tabindex="-1" title="Subscription required" aria-current={path === "/eoschool" || path.startsWith("/eoschool/") ? "page" : undefined}>
+            <a href="/homeschoolvzla" data-route data-service="homescool" class="sidebar-nav--locked" aria-disabled="true" tabindex="-1" title="Subscription required" aria-current={path === "/homeschoolvzla" || path.startsWith("/homeschoolvzla/") || path === "/eoschool" || path.startsWith("/eoschool/") || path === "/homescool" || path.startsWith("/homescool/") ? "page" : undefined}>
               <span class="material-symbols-outlined" aria-hidden="true">school</span>
               eSchool
             </a>

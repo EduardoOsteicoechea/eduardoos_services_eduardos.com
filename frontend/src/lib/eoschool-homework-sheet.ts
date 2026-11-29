@@ -16,6 +16,14 @@ export type HomeworkColumn = { x: number; y: number; w: number; h: number };
 export type HomeworkPoint = { x: number; y: number };
 export type HomeworkPath = { d: string; width: number; points: HomeworkPoint[] };
 
+export const HOMEWORK_LAYER_IDS = ["original", "translation1", "translation2"] as const;
+export type HomeworkLayerId = (typeof HOMEWORK_LAYER_IDS)[number];
+export type HomeworkLayers = Record<HomeworkLayerId, HomeworkPath[]>;
+
+export function emptyHomeworkLayers(): HomeworkLayers {
+  return { original: [], translation1: [], translation2: [] };
+}
+
 export type HomeworkPayload = {
   planDay: number;
   section: string;
@@ -26,6 +34,8 @@ export type HomeworkPayload = {
   columns: HomeworkColumn[];
   sheets: { index: number; backgroundSvg: string }[];
   inks: { index: number; svg: string }[];
+  locked?: boolean;
+  canLock?: boolean;
 };
 
 export function homeworkColumns(): HomeworkColumn[] {
@@ -65,14 +75,38 @@ export function pathFromPoints(points: HomeworkPoint[]): string {
     .join(" ");
 }
 
+export function inkSvgFromLayers(layers: HomeworkLayers): string {
+  const groups = HOMEWORK_LAYER_IDS.map((id) => {
+    const body = layers[id]
+      .map(
+        (path) =>
+          `<path d="${path.d}" fill="none" stroke="#111111" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      )
+      .join("");
+    return `<g data-layer="${id}">${body}</g>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${groups}</svg>`;
+}
+
 export function inkSvg(paths: HomeworkPath[]): string {
-  const body = paths
-    .map(
-      (path) =>
-        `<path d="${path.d}" fill="none" stroke="#111111" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
-    )
-    .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${body}</svg>`;
+  const layers = emptyHomeworkLayers();
+  layers.original = paths;
+  return inkSvgFromLayers(layers);
+}
+
+export function layersFromInk(svg: string): HomeworkLayers {
+  const layers = emptyHomeworkLayers();
+  if (!svg.includes("data-layer=")) {
+    layers.original = pathsFromInk(svg);
+    return layers;
+  }
+  const re = /<g\b[^>]*\bdata-layer="(original|translation1|translation2)"[^>]*>([\s\S]*?)<\/g>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(svg))) {
+    const id = match[1] as HomeworkLayerId;
+    layers[id] = pathsFromInk(`<svg>${match[2] ?? ""}</svg>`);
+  }
+  return layers;
 }
 
 export function pathsFromInk(svg: string): HomeworkPath[] {

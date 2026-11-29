@@ -160,3 +160,93 @@ func (s *mongoEoschoolHomeworkInkStore) Upsert(ctx context.Context, ink Eoschool
 	_, err = s.col.ReplaceOne(ctx, filter, ink, options.Replace().SetUpsert(true))
 	return ink, err
 }
+
+const colEoschoolHomeworkLock = "eoschool_homework_lock"
+
+// EoschoolHomeworkLock marks one subject on one day as corrected.
+type EoschoolHomeworkLock struct {
+	OwnerUserID string `bson:"owner_user_id"`
+	StudentKey  string `bson:"student_key"`
+	PlanDay     int    `bson:"plan_day"`
+	SectionID   string `bson:"section_id"`
+	Locked      bool   `bson:"locked"`
+}
+
+type EoschoolHomeworkLockStore interface {
+	Locked(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) (bool, error)
+	Set(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string, locked bool) error
+}
+
+func newEoschoolHomeworkLockStore(store DataStore) EoschoolHomeworkLockStore {
+	if s, ok := store.(*mongoStore); ok && s != nil && s.db != nil {
+		return &mongoEoschoolHomeworkLockStore{col: s.db.Collection(colEoschoolHomeworkLock)}
+	}
+	return newMemoryEoschoolHomeworkLockStore()
+}
+
+func homeworkLockKey(owner, student string, planDay int, section string) string {
+	return strings.Join([]string{owner, student, itoa(planDay), section}, "|")
+}
+
+type memoryEoschoolHomeworkLockStore struct {
+	mu   sync.Mutex
+	rows map[string]bool
+}
+
+func newMemoryEoschoolHomeworkLockStore() *memoryEoschoolHomeworkLockStore {
+	return &memoryEoschoolHomeworkLockStore{rows: map[string]bool{}}
+}
+
+func (s *memoryEoschoolHomeworkLockStore) Locked(_ context.Context, ownerUserID, studentKey string, planDay int, sectionID string) (bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.rows[homeworkLockKey(ownerUserID, studentKey, planDay, sectionID)], nil
+}
+
+func (s *memoryEoschoolHomeworkLockStore) Set(_ context.Context, ownerUserID, studentKey string, planDay int, sectionID string, locked bool) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.rows[homeworkLockKey(ownerUserID, studentKey, planDay, sectionID)] = locked
+	return nil
+}
+
+type mongoEoschoolHomeworkLockStore struct {
+	col *mongo.Collection
+}
+
+func (s *mongoEoschoolHomeworkLockStore) Locked(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) (bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	var row EoschoolHomeworkLock
+	err := s.col.FindOne(ctx, bson.M{
+		"owner_user_id": ownerUserID,
+		"student_key":   studentKey,
+		"plan_day":      planDay,
+		"section_id":    sectionID,
+	}).Decode(&row)
+	if err == mongo.ErrNoDocuments {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return row.Locked, nil
+}
+
+func (s *mongoEoschoolHomeworkLockStore) Set(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string, locked bool) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	_, err := s.col.ReplaceOne(ctx, bson.M{
+		"owner_user_id": ownerUserID,
+		"student_key":   studentKey,
+		"plan_day":      planDay,
+		"section_id":    sectionID,
+	}, EoschoolHomeworkLock{
+		OwnerUserID: ownerUserID,
+		StudentKey:  studentKey,
+		PlanDay:     planDay,
+		SectionID:   sectionID,
+		Locked:      locked,
+	}, options.Replace().SetUpsert(true))
+	return err
+}

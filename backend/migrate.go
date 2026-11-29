@@ -335,6 +335,19 @@ func safeSchemaMigrations() []schemaMigration {
 				}, Unique: true},
 			},
 		},
+		{
+			ID:          "020_eoschool_homework_lock",
+			Description: "Lock a corrected homework subject so ink cannot change until an admin unlocks it",
+			Collections: []string{colEoschoolHomeworkLock},
+			Indexes: []indexSpec{
+				{Collection: colEoschoolHomeworkLock, Keys: bson.D{
+					{Key: "owner_user_id", Value: 1},
+					{Key: "student_key", Value: 1},
+					{Key: "plan_day", Value: 1},
+					{Key: "section_id", Value: 1},
+				}, Unique: true},
+			},
+		},
 	}
 }
 

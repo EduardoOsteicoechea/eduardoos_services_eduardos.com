@@ -3,6 +3,29 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { createDevProxyConfig } from "./dev-proxy.mjs";
 
+function homeworkEditorRewrite() {
+  const rewrite = (url) => {
+    const path = url.split("?")[0];
+    if (!/^\/homeschoolvzla\/actividades\/editor\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path)) return null;
+    const query = url.includes("?") ? url.slice(url.indexOf("?")) : "";
+    return `/homeschoolvzla/actividades/editor${query}`;
+  };
+  const attach = (server) => {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url) {
+        const nextUrl = rewrite(req.url);
+        if (nextUrl) req.url = nextUrl;
+      }
+      next();
+    });
+  };
+  return {
+    name: "homework-editor-rewrite",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
 const devProxy = createDevProxyConfig({
   port: 4321,
   productionApi: "https://eduardoos.com",
@@ -25,6 +48,7 @@ export default defineConfig({
         !page.includes("/homescool") &&
         !page.includes("/eoschool") &&
         !page.includes("/homeschool") &&
+        !page.includes("/homeschoolvzla") &&
         !page.includes("/documents/pamphlet") &&
         !page.includes("/evoice") &&
         !page.includes("/eeyes") &&
@@ -44,7 +68,7 @@ export default defineConfig({
     strictPort: true,
   },
   vite: {
-    plugins: devProxy.vitePlugins,
+    plugins: [...devProxy.vitePlugins, homeworkEditorRewrite()],
     server: {
       proxy: devProxy.proxy,
     },

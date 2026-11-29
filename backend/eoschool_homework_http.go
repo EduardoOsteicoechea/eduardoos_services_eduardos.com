@@ -28,17 +28,36 @@ func homeworkSheetCount(planDay int, section string) int {
 
 func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
-	planDay, section, ok := homeworkQuery(r)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	rawDay := strings.TrimSpace(r.URL.Query().Get("planDay"))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	if rawDay == "" {
+		a.mustLogf(r, "curriculum.homework.days")
+		writeJSON(w, http.StatusOK, map[string]any{"days": homeworkDayCatalog()})
+		return
+	}
+	planDay, err := strconv.Atoi(rawDay)
+	if err != nil || planDay < 1 || planDay > 200 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
-	if !ok {
+	if section == "" {
+		a.mustLogf(r, "curriculum.homework.sections", "day", planDay)
+		writeJSON(w, http.StatusOK, map[string]any{
+			"planDay":  planDay,
+			"sections": homeworkSectionList(planDay),
+		})
+		return
+	}
+	if !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
 	a.mustLogf(r, "curriculum.homework.get", "day", planDay, "section", section)
-	writeJSON(w, http.StatusOK, a.homeworkView(r, ownerID, studentKey, planDay, section))
+	writeJSON(w, http.StatusOK, a.homeworkView(r, user, ownerID, studentKey, planDay, section))
 }
 
 func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
@@ -70,6 +89,10 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
+	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
+		a.writeSafeError(w, r, http.StatusConflict, "conflict")
+		return
+	}
 	saved, err := a.homeworkInk.Upsert(r.Context(), EoschoolHomeworkInk{
 		OwnerUserID: ownerID,
 		StudentKey:  studentKey,
@@ -91,16 +114,93 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	})
 }
 
-func homeworkQuery(r *http.Request) (int, string, bool) {
-	planDay, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
-	section := strings.TrimSpace(r.URL.Query().Get("section"))
-	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
-		return 0, "", false
+func homeworkSectionList(planDay int) []map[string]any {
+	ids := pdf.HomeworkSectionIDs(planDay)
+	sections := make([]map[string]any, 0, len(ids))
+	for _, id := range ids {
+		sections = append(sections, map[string]any{
+			"id":     id,
+			"sheets": homeworkSheetCount(planDay, id),
+		})
 	}
-	return planDay, section, true
+	return sections
 }
 
-func (a *App) homeworkView(r *http.Request, ownerID, studentKey string, planDay int, section string) map[string]any {
+func homeworkDayCatalog() []map[string]any {
+	days := make([]map[string]any, 0)
+	for day := 1; day <= 200; day++ {
+		sections := homeworkSectionList(day)
+		if len(sections) == 0 {
+			continue
+		}
+		days = append(days, map[string]any{"planDay": day, "sections": sections})
+	}
+	return days
+}
+
+func (a *App) homeworkLocked(r *http.Request, ownerID, studentKey string, planDay int, section string) bool {
+	if a.homeworkLock == nil {
+		return false
+	}
+	locked, err := a.homeworkLock.Locked(r.Context(), ownerID, studentKey, planDay, section)
+	if err != nil {
+		a.mustLogf(r, "curriculum.homework.lock.read", "err", err.Error())
+		return false
+	}
+	return locked
+}
+
+type homeworkLockPut struct {
+	StudentKey string `json:"studentKey"`
+	PlanDay    int    `json:"planDay"`
+	Section    string `json:"section"`
+	Locked     bool   `json:"locked"`
+}
+
+func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.validOrigin(r) || !a.validCSRF(r) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var body homeworkLockPut
+	if err := json.Unmarshal(raw, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	section := strings.TrimSpace(body.Section)
+	if body.PlanDay < 1 || body.PlanDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	if user.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	if a.homeworkLock == nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if err := a.homeworkLock.Set(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Locked); err != nil {
+		a.mustLogf(r, "curriculum.homework.lock.write", "err", err.Error())
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "curriculum_homework_lock", "ok", user.ID)
+	a.mustLogf(r, "curriculum.homework.lock", "day", body.PlanDay, "section", section, "locked", body.Locked)
+	writeJSON(w, http.StatusOK, map[string]any{"locked": body.Locked})
+}
+
+func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) map[string]any {
 	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
 	sheets := make([]map[string]any, 0, len(pages))
 	for i, svg := range pages {
@@ -135,5 +235,7 @@ func (a *App) homeworkView(r *http.Request, ownerID, studentKey string, planDay 
 		"columns":      columns,
 		"sheets":       sheets,
 		"inks":         inks,
+		"locked":       a.homeworkLocked(r, ownerID, studentKey, planDay, section),
+		"canLock":      user != nil && user.Role == roleAdmin,
 	}
 }

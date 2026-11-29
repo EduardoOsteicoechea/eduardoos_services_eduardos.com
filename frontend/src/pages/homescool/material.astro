@@ -1,14 +1,18 @@
 ---
-import Layout from "../../layouts/Layout.astro";
+const to = "/homeschoolvzla/material";
 ---
-
-<Layout title="Homescool material" description="Opens in Homescool workspace." page="homescool-material" robots="noindex,nofollow">
-  <h1 class="page-title-sr">Material</h1>
-  <p class="status">Opening workspace…</p>
-</Layout>
-
-<script>
-  const id = new URLSearchParams(window.location.search).get("id") || "";
-  const target = id ? `/homescool?material=${encodeURIComponent(id)}` : "/homescool";
-  window.location.replace(target);
-</script>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={to} />
+    <title>Abriendo…</title>
+  </head>
+  <body>
+    <p><a href={to}>Continuar</a></p>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to);
+    </script>
+  </body>
+</html>

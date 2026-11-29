@@ -1,0 +1,15 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import HomeworkTaskEditor from "../../../components/Homework/HomeworkTaskEditor.tsx";
+import "../../../styles/homework-task.css";
+---
+
+<Layout
+  title="Tarea"
+  description="Hoja de tarea apaisada del día."
+  page="homeschoolvzla-task"
+  robots="noindex,nofollow"
+  showPageTitle={false}
+>
+  <HomeworkTaskEditor client:load />
+</Layout>

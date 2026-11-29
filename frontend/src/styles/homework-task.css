@@ -1,0 +1,143 @@
+html[data-page="homeschoolvzla-task"] main {
+  padding: 0;
+}
+
+.homework-task {
+  position: fixed;
+  z-index: var(--z-content);
+  top: var(--mobile-header-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.homework-task__stage {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homework-task__fit {
+  transform-origin: center center;
+}
+
+.homework-task__sheet {
+  position: relative;
+  width: 27.94cm;
+  height: 21.59cm;
+  background: var(--color-surface);
+  touch-action: none;
+}
+
+.homework-task__bg,
+.homework-task__ink {
+  position: absolute;
+  inset: 0;
+  width: 27.94cm;
+  height: 21.59cm;
+}
+
+.homework-task__bg {
+  pointer-events: none;
+}
+
+.homework-task__ink {
+  touch-action: none;
+}
+
+.homework-task__rail {
+  flex: 0 0 3.125rem;
+  width: 3.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--rail-gap) 0;
+  border-left: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.homework-task__rail button {
+  flex: 0 0 auto;
+  width: 3.125rem;
+  height: var(--rail-button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.homework-task__rail button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.homework-task__rail button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.homework-task__modal {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+
+.homework-task__dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  width: var(--modal-width);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: var(--space-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.homework-task__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.homework-task__choices button,
+.homework-task__dialog > button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.homework-task__status {
+  margin: 0;
+  padding: var(--space-padding);
+  font-size: var(--font-size-sm);
+}
+
+@media print {
+  .homework-task__rail,
+  .homework-task__modal {
+    display: none;
+  }
+}
