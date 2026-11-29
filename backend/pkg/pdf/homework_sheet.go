@@ -35,6 +35,69 @@ var homeworkD41Matematica string
 //go:embed classsrc/d41/ia.txt
 var homeworkD41IA string
 
+//go:embed classsrc/d42/biblia.txt
+var homeworkD42Biblia string
+
+//go:embed classsrc/d42/lenguaje.txt
+var homeworkD42Lenguaje string
+
+//go:embed classsrc/d42/identidad.txt
+var homeworkD42Identidad string
+
+//go:embed classsrc/d42/matematica.txt
+var homeworkD42Matematica string
+
+//go:embed classsrc/d42/ia.txt
+var homeworkD42IA string
+
+//go:embed classsrc/d43/biblia.txt
+var homeworkD43Biblia string
+
+//go:embed classsrc/d43/lenguaje.txt
+var homeworkD43Lenguaje string
+
+//go:embed classsrc/d43/ciencias.txt
+var homeworkD43Ciencias string
+
+//go:embed classsrc/d43/matematica.txt
+var homeworkD43Matematica string
+
+//go:embed classsrc/d43/ia.txt
+var homeworkD43IA string
+
+//go:embed classsrc/d44/biblia.txt
+var homeworkD44Biblia string
+
+//go:embed classsrc/d44/lenguaje.txt
+var homeworkD44Lenguaje string
+
+//go:embed classsrc/d44/identidad.txt
+var homeworkD44Identidad string
+
+//go:embed classsrc/d44/matematica.txt
+var homeworkD44Matematica string
+
+//go:embed classsrc/d44/ia.txt
+var homeworkD44IA string
+
+//go:embed classsrc/d45/biblia.txt
+var homeworkD45Biblia string
+
+//go:embed classsrc/d45/identidad.txt
+var homeworkD45Identidad string
+
+//go:embed classsrc/d45/lenguaje.txt
+var homeworkD45Lenguaje string
+
+//go:embed classsrc/d45/matematica.txt
+var homeworkD45Matematica string
+
+//go:embed classsrc/d45/ciencias.txt
+var homeworkD45Ciencias string
+
+//go:embed classsrc/d45/ia.txt
+var homeworkD45IA string
+
 // HomeworkColumn is one writable half of the landscape sheet, in mm from the top-left.
 type HomeworkColumn struct {
 	X float64 `json:"x"`
@@ -72,15 +135,50 @@ func homeworkGeom() (colW, maxY, leftX, rightX float64) {
 }
 
 func homeworkSources(planDay int) map[string]string {
-	if planDay != 41 {
+	switch planDay {
+	case 41:
+		return map[string]string{
+			"bib": homeworkD41Biblia,
+			"len": homeworkD41Lenguaje,
+			"cie": homeworkD41Ciencias,
+			"mat": homeworkD41Matematica,
+			"ia":  homeworkD41IA,
+		}
+	case 42:
+		return map[string]string{
+			"bib": homeworkD42Biblia,
+			"len": homeworkD42Lenguaje,
+			"ide": homeworkD42Identidad,
+			"mat": homeworkD42Matematica,
+			"ia":  homeworkD42IA,
+		}
+	case 43:
+		return map[string]string{
+			"bib": homeworkD43Biblia,
+			"len": homeworkD43Lenguaje,
+			"cie": homeworkD43Ciencias,
+			"mat": homeworkD43Matematica,
+			"ia":  homeworkD43IA,
+		}
+	case 44:
+		return map[string]string{
+			"bib": homeworkD44Biblia,
+			"len": homeworkD44Lenguaje,
+			"ide": homeworkD44Identidad,
+			"mat": homeworkD44Matematica,
+			"ia":  homeworkD44IA,
+		}
+	case 45:
+		return map[string]string{
+			"bib": homeworkD45Biblia,
+			"ide": homeworkD45Identidad,
+			"len": homeworkD45Lenguaje,
+			"mat": homeworkD45Matematica,
+			"cie": homeworkD45Ciencias,
+			"ia":  homeworkD45IA,
+		}
+	default:
 		return nil
-	}
-	return map[string]string{
-		"bib": homeworkD41Biblia,
-		"len": homeworkD41Lenguaje,
-		"cie": homeworkD41Ciencias,
-		"mat": homeworkD41Matematica,
-		"ia":  homeworkD41IA,
 	}
 }
 
@@ -90,7 +188,7 @@ func HomeworkSectionIDs(planDay int) []string {
 	if len(src) == 0 {
 		return nil
 	}
-	order := []string{"bib", "len", "cie", "mat", "ia"}
+	order := []string{"bib", "len", "ide", "cie", "mat", "ia"}
 	out := make([]string, 0, len(order))
 	for _, id := range order {
 		if strings.TrimSpace(src[id]) != "" {

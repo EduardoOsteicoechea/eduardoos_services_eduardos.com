@@ -87,3 +87,33 @@ func TestHomeworkDay41Sheets(t *testing.T) {
 		}
 	}
 }
+
+func TestHomeworkWeek9Sheets(t *testing.T) {
+	cases := map[int]string{
+		42: "bib,len,ide,mat,ia",
+		43: "bib,len,cie,mat,ia",
+		44: "bib,len,ide,mat,ia",
+		45: "bib,len,ide,cie,mat,ia",
+	}
+	for day, want := range cases {
+		ids := HomeworkSectionIDs(day)
+		if strings.Join(ids, ",") != want {
+			t.Fatalf("day %d sections %v", day, ids)
+		}
+		if pages, ok := HomeworkSectionSVGs(day, "eng"); ok || len(pages) != 0 {
+			t.Fatalf("day %d english has a sheet", day)
+		}
+		for _, id := range ids {
+			pages, ok := HomeworkSectionSVGs(day, id)
+			if !ok || len(pages) < 2 {
+				t.Fatalf("day %d %s pages %d ok %v", day, id, len(pages), ok)
+			}
+		}
+	}
+	if pages, ok := HomeworkSectionSVGs(42, "cie"); ok || len(pages) != 0 {
+		t.Fatal("day 42 has no science sheet")
+	}
+	if pages, ok := HomeworkSectionSVGs(46, "bib"); ok || len(pages) != 0 {
+		t.Fatal("week 10 has no canvas yet")
+	}
+}
