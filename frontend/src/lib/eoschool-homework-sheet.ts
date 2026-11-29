@@ -250,6 +250,8 @@ function mountCanvas(
   const ink = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   ink.setAttribute("class", "eoschool-homework__ink");
   ink.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
+  ink.setAttribute("width", `${HOMEWORK_PAGE_W}mm`);
+  ink.setAttribute("height", `${HOMEWORK_PAGE_H}mm`);
   ink.dataset.homeworkInk = "";
   sheet.append(bg, ink);
   fit.append(sheet);
@@ -260,7 +262,12 @@ function mountCanvas(
   window.requestAnimationFrame(() => fitSheet(stage));
   if (stage.dataset.fitBound !== "true") {
     stage.dataset.fitBound = "true";
+    const watch = stage.parentElement ?? stage;
     window.addEventListener("resize", () => fitSheet(stage));
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(() => fitSheet(stage));
+      observer.observe(watch);
+    }
   }
   ink.addEventListener("pointerdown", (ev) => {
     if (!(ev instanceof PointerEvent)) return;
@@ -287,6 +294,8 @@ function mountBackground(host: HTMLElement, svg: string): void {
   const root = doc.documentElement;
   if (root.nodeName.toLowerCase() !== "svg") return;
   root.querySelectorAll("script, foreignObject, iframe").forEach((node) => node.remove());
+  root.setAttribute("width", `${HOMEWORK_PAGE_W}mm`);
+  root.setAttribute("height", `${HOMEWORK_PAGE_H}mm`);
   host.replaceChildren(document.importNode(root, true));
 }
 
@@ -407,8 +416,9 @@ export function fitSheet(stage: HTMLElement): void {
   sheet.style.transform = "none";
   const naturalW = sheet.offsetWidth;
   const naturalH = sheet.offsetHeight;
-  if (!naturalW || !naturalH) return;
-  const scale = Math.min(1, stage.clientWidth / naturalW);
+  const box = stage.clientWidth;
+  if (!naturalW || !naturalH || !box) return;
+  const scale = Math.min(1, box / naturalW);
   sheet.style.transform = `scale(${scale})`;
   sheet.style.transformOrigin = "top left";
   const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
