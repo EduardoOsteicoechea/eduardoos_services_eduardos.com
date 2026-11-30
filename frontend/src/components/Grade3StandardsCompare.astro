@@ -539,10 +539,6 @@ const placesOf = (row: RatedRow) =>
     font-size: 0.85rem;
   }
 
-  .standards-compare {
-    margin-right: 30px;
-  }
-
   .standards-dots {
     position: fixed;
     top: 0;
@@ -566,11 +562,14 @@ const placesOf = (row: RatedRow) =>
   }
 
   .standards-dots__dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    flex: 0 0 auto;
+    width: 0.625rem;
+    height: 0.625rem;
+    min-width: 0.625rem;
+    min-height: 0.625rem;
     padding: 0;
     pointer-events: auto;
-    background: transparent;
+    background: var(--color-bg);
     border: 0.125rem solid #9a9a9a;
     border-radius: 50%;
     cursor: pointer;
