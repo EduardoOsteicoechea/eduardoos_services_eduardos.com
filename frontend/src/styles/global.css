@@ -2987,6 +2987,14 @@ html[data-page="ereport-invite"] [data-ereport-invite] > .status.ok {
   display: none;
 }
 
+html[data-page="ereport-workspace"] .ereport-workspace > .status[data-branch-status] {
+  position: static;
+  z-index: auto;
+  flex: 0 0 auto;
+  background: var(--color-bg);
+  padding: var(--rail-gap) var(--space-padding);
+}
+
 .ereport-workspace-body {
   flex: 1;
   display: flex;
