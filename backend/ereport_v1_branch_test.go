@@ -104,3 +104,81 @@ func TestEreportV1BranchSnapshotStaysPut(t *testing.T) {
 		t.Fatalf("missing branch: %d %s", missing.Code, missing.Body.String())
 	}
 }
+
+func TestEreportV1BranchCompareDoesNotWrite(t *testing.T) {
+	app := newTestApp(false)
+	_ = app.grantEntitlement("member-1", productEreport)
+	_ = app.grantEntitlement("member-1", productAPI)
+	created := app.doJSON(t, "member@eduardoos.com", http.MethodPost, "/api/ereport/orgs", `{"name":"Compare","firstReportName":"Base"}`)
+	body := decodeMap(t, created)
+	orgID := body["org"].(map[string]any)["id"].(string)
+	reportID := body["report"].(map[string]any)["id"].(string)
+	base := "/api/ereport/orgs/" + orgID + "/reports/" + reportID
+	v1Base := "/api/v1/ereport/orgs/" + orgID + "/reports/" + reportID
+
+	keyRec := app.doJSON(t, "member@eduardoos.com", http.MethodPost, "/api/apikeys", `{"label":"compare"}`)
+	secret := decodeMap(t, keyRec)["key"].(string)
+
+	current := decodeMap(t, app.doJSON(t, "member@eduardoos.com", http.MethodGet, base, ""))
+	payload := current["payload"].(map[string]any)
+	setFirstIncidencia(t, payload, "en-snapshot")
+	raw, _ := json.Marshal(map[string]any{"payload": payload})
+	if rec := app.doJSON(t, "member@eduardoos.com", http.MethodPut, base, string(raw)); rec.Code != http.StatusOK {
+		t.Fatalf("seed: %d %s", rec.Code, rec.Body.String())
+	}
+	empty, _ := json.Marshal(map[string]any{})
+	if rec := v1JSON(t, app, secret, http.MethodPost, v1Base+"/branches", empty); rec.Code != http.StatusCreated {
+		t.Fatalf("snapshot: %d %s", rec.Code, rec.Body.String())
+	}
+
+	live := decodeMap(t, app.doJSON(t, "member@eduardoos.com", http.MethodGet, base, ""))
+	livePayload := live["payload"].(map[string]any)
+	setFirstIncidencia(t, livePayload, "en-principal")
+	livePayload["reportName"] = "principal"
+	raw, _ = json.Marshal(map[string]any{"payload": livePayload})
+	if rec := app.doJSON(t, "member@eduardoos.com", http.MethodPut, base, string(raw)); rec.Code != http.StatusOK {
+		t.Fatalf("main edit: %d %s", rec.Code, rec.Body.String())
+	}
+
+	compared := v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/compare?left=member-1&right=main", nil)
+	if compared.Code != http.StatusOK {
+		t.Fatalf("compare: %d %s", compared.Code, compared.Body.String())
+	}
+	diff := decodeMap(t, compared)
+	if diff["merge"] != false {
+		t.Fatal("compare offered a merge")
+	}
+	counts := diff["counts"].(map[string]any)
+	if counts["changed"] != float64(1) || counts["onlyLeft"] != float64(0) || counts["onlyRight"] != float64(0) {
+		t.Fatalf("counts: %#v", counts)
+	}
+	change := diff["changed"].([]any)[0].(map[string]any)
+	if change["left"].(map[string]any)["incidencia"] != "en-snapshot" || change["right"].(map[string]any)["incidencia"] != "en-principal" {
+		t.Fatalf("item diff: %#v", change)
+	}
+	reportChanges := diff["reportChanges"].([]any)
+	if len(reportChanges) != 1 || reportChanges[0].(map[string]any)["field"] != "reportName" {
+		t.Fatalf("report changes: %#v", reportChanges)
+	}
+
+	branchAfter := decodeMap(t, v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/member-1", nil))
+	branchPayload := branchAfter["payload"].(map[string]any)
+	if branchPayload["reportName"] == "principal" {
+		t.Fatal("compare wrote the branch")
+	}
+	if firstItem(t, branchPayload)["incidencia"] != "en-snapshot" {
+		t.Fatal("compare changed the snapshot issue")
+	}
+
+	same := v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/compare?left=main&right=main", nil)
+	sameCounts := decodeMap(t, same)["counts"].(map[string]any)
+	if sameCounts["changed"] != float64(0) || sameCounts["onlyLeft"] != float64(0) {
+		t.Fatalf("main vs main: %#v", sameCounts)
+	}
+	if bad := v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/compare?left=member-1", nil); bad.Code != http.StatusBadRequest {
+		t.Fatalf("missing side: %d", bad.Code)
+	}
+	if missing := v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/compare?left=nobody-1&right=main", nil); missing.Code != http.StatusNotFound {
+		t.Fatalf("unknown branch: %d %s", missing.Code, missing.Body.String())
+	}
+}

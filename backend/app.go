@@ -351,6 +351,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/ereport/orgs/{orgId}/reports/{reportId}", a.withAPIKey(productEreport, a.ereportV1PostReportHandler))
 	mux.HandleFunc("GET /api/v1/ereport/orgs/{orgId}/reports/{reportId}/branches", a.withAPIKey(productEreport, a.ereportV1ListBranchesHandler))
 	mux.HandleFunc("POST /api/v1/ereport/orgs/{orgId}/reports/{reportId}/branches", a.withAPIKey(productEreport, a.ereportV1CreateBranchHandler))
+	mux.HandleFunc("GET /api/v1/ereport/orgs/{orgId}/reports/{reportId}/branches/compare", a.withAPIKey(productEreport, a.ereportV1CompareBranchesHandler))
 	mux.HandleFunc("GET /api/v1/ereport/orgs/{orgId}/reports/{reportId}/branches/{userId}", a.withAPIKey(productEreport, a.ereportV1GetBranchHandler))
 	mux.HandleFunc("POST /api/v1/ereport/orgs/{orgId}/reports/{reportId}/sections", a.withAPIKey(productEreport, a.ereportV1PostSectionHandler))
 	mux.HandleFunc("PATCH /api/v1/ereport/orgs/{orgId}/reports/{reportId}/sections/{sectionId}", a.withAPIKey(productEreport, a.ereportV1PatchSectionHandler))
