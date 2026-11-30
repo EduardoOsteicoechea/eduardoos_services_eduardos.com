@@ -7,14 +7,14 @@ const mppeLearnings = MPPE_NATIONAL_REQUIREMENTS.areas.flatMap((area) =>
 );
 
 describe("grade 3 programme gaps", () => {
-  it("lists language, math, science and identity, each with a US cell and an England cell", () => {
+  it("lists language, math, science and identity, each with a US, England and Australia cell", () => {
     expect(GRADE3_PROGRAM_GAPS.areas.map((area) => area.id)).toEqual(["len", "mat", "cie", "ide"]);
     for (const area of GRADE3_PROGRAM_GAPS.areas) {
       expect(area.rows.length).toBeGreaterThan(0);
       for (const row of area.rows) {
         expect(row.learning.toLowerCase()).toContain("no pide");
         expect(mppeLearnings).not.toContain(row.learning);
-        for (const cell of [row.us, row.uk]) {
+        for (const cell of [row.us, row.uk, row.au]) {
           expect(cell.code.trim().length).toBeGreaterThan(0);
           expect(cell.text.trim().length).toBeGreaterThan(0);
           expect(cell.href.startsWith("https://")).toBe(true);

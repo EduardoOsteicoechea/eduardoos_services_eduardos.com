@@ -14,11 +14,15 @@ const UK_GEO =
 const UK_HIS =
   "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study";
 const C3 = "https://www.socialstudies.org/standards/c3";
+const AU_EN = "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3";
+const AU_MA = "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3";
+const AU_SC = "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3";
+const AU_HS = "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3";
 
 /**
- * Skills this age asks for in the US or in England that the MPPE grade-3
- * list does not state. Venezuela's card names the absence. The other cards
- * name the nearest standard.
+ * Skills this age asks for in the US, England or Australia that the MPPE
+ * grade-3 list does not state. Venezuela's card names the absence. The other
+ * cards name the nearest standard.
  */
 export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
   areas: [
@@ -42,6 +46,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "parcial",
             href: UK_EN,
           },
+          au: {
+            code: "AC9E3LY05",
+            text: "Year 3 construye el sentido de un texto. Comparar dos textos del mismo tema no es un paso aparte.",
+            fit: "parcial",
+            href: AU_EN,
+          },
         },
         {
           unitTitle: "Escribir una opinión",
@@ -58,6 +68,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_EN,
           },
+          au: {
+            code: "AC9E3LY06",
+            text: "Year 3 escribe textos para persuadir, con las ideas agrupadas en párrafos.",
+            fit: "directo",
+            href: AU_EN,
+          },
         },
         {
           unitTitle: "Palabra desconocida",
@@ -73,6 +89,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             text: "Years 3–4 usan el diccionario y el contexto para comprobar el sentido de una palabra.",
             fit: "directo",
             href: UK_EN,
+          },
+          au: {
+            code: "AC9E3LY10",
+            text: "Year 3 usa la base, el prefijo y el sufijo para entender una palabra nueva.",
+            fit: "directo",
+            href: AU_EN,
           },
         },
       ],
@@ -97,6 +119,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_MATH,
           },
+          au: {
+            code: "AC9M3N02",
+            text: "Year 3 reconoce fracciones unitarias, como 1/2 y 1/4, y las representa de distintas maneras.",
+            fit: "directo",
+            href: AU_MA,
+          },
         },
         {
           unitTitle: "División",
@@ -112,6 +140,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             text: "Year 4 divide un número de hasta tres cifras entre uno de una cifra.",
             fit: "directo",
             href: UK_MATH,
+          },
+          au: {
+            code: "AC9M3N04",
+            text: "Year 3 multiplica y divide números de una y dos cifras y lo relaciona en el problema.",
+            fit: "directo",
+            href: AU_MA,
           },
         },
         {
@@ -129,6 +163,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_MATH,
           },
+          au: {
+            code: "AC9M3M02",
+            text: "Year 3 mide longitudes. El perímetro de una figura no está nombrado.",
+            fit: "parcial",
+            href: AU_MA,
+          },
         },
         {
           unitTitle: "Área",
@@ -145,6 +185,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_MATH,
           },
+          au: {
+            code: "AC9M3M02",
+            text: "Year 3 mide longitud, masa y capacidad. El área no está nombrada.",
+            fit: "parcial",
+            href: AU_MA,
+          },
         },
         {
           unitTitle: "Redondeo",
@@ -160,6 +206,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             text: "Year 4 redondea cualquier número a la decena, a la centena o al millar más cercano.",
             fit: "directo",
             href: UK_MATH,
+          },
+          au: {
+            code: "AC9M3N05",
+            text: "Year 3 estima cantidades y juzga si un cálculo es razonable. Redondear no es el paso.",
+            fit: "parcial",
+            href: AU_MA,
           },
         },
       ],
@@ -184,6 +236,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_SCI,
           },
+          au: {
+            code: "AC9S3U03",
+            text: "Year 3 estudia el calor y cómo pasa de un objeto a otro. Imanes y empujes no están en Year 3.",
+            fit: "parcial",
+            href: AU_SC,
+          },
         },
         {
           unitTitle: "Fósiles",
@@ -200,6 +258,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_SCI,
           },
+          au: {
+            code: "AC9S3U02",
+            text: "Year 3 compara suelos, rocas y minerales. Los fósiles no están nombrados.",
+            fit: "parcial",
+            href: AU_SC,
+          },
         },
         {
           unitTitle: "Tiempo y ciclo del agua",
@@ -215,6 +279,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             text: "Year 4 describe el ciclo del agua.",
             fit: "directo",
             href: UK_GEO,
+          },
+          au: {
+            code: "AC9S3U02",
+            text: "Year 3 compara suelos, rocas y minerales. El ciclo del agua no está en Year 3.",
+            fit: "parcial",
+            href: AU_SC,
           },
         },
       ],
@@ -239,6 +309,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             fit: "directo",
             href: UK_GEO,
           },
+          au: {
+            code: "AC9HS3K03",
+            text: "Year 3 ubica Australia, sus estados y los países vecinos. No pide todos los continentes y océanos.",
+            fit: "parcial",
+            href: AU_HS,
+          },
         },
         {
           unitTitle: "Otra civilización",
@@ -254,6 +330,12 @@ export const GRADE3_PROGRAM_GAPS: { areas: Grade3CrosswalkArea[] } = {
             text: "Key Stage 2 estudia la Grecia o la Roma antiguas, y una sociedad no europea, como contraste con la historia local.",
             fit: "directo",
             href: UK_HIS,
+          },
+          au: {
+            code: "AC9HS3K01",
+            text: "Year 3 estudia cambios de la comunidad local. No pide una civilización antigua.",
+            fit: "parcial",
+            href: AU_HS,
           },
         },
       ],

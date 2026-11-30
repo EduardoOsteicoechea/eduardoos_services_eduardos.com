@@ -16,6 +16,11 @@
         "id": "uk",
         "title": "Inglaterra",
         "programme": "National Curriculum Year 4 y Key Stage 2"
+      },
+      {
+        "id": "au",
+        "title": "Australia",
+        "programme": "Australian Curriculum v9, Year 3 y banda Years 3 y 4"
       }
     ],
     "sources": [
@@ -48,6 +53,12 @@
         "title": "National curriculum in England: primary curriculum",
         "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-primary-curriculum",
         "note": "Contains public sector information licensed under the Open Government Licence v3.0. Lengua, matemática y ciencias citan Year 4 cuando el programa lo fija; Historia y Geografía son de Key Stage 2."
+      },
+      {
+        "id": "acara",
+        "title": "Australian Curriculum, Version 9.0",
+        "href": "https://v9.australiancurriculum.edu.au/",
+        "note": "© ACARA. Inglés, matemática, ciencias y HASS citan Year 3. Educación física, tecnologías y música citan la banda Years 3 y 4 cuando el libro no parte el año."
       }
     ]
   },
@@ -71,6 +82,12 @@
             "text": "En Years 3–4 se recupera información de textos de no ficción y se atiende a su estructura.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY05",
+            "text": "Year 3 sigue la información de un texto, también cuando es un procedimiento.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -87,6 +104,12 @@
             "text": "Years 3–4 leen no ficción y resumen ideas. Bolívar, Rodríguez y los epónimos locales no están en el programa inglés.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE01",
+            "text": "Year 3 comenta personajes de la literatura. La biografía de Bolívar y de Rodríguez es de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -103,6 +126,12 @@
             "text": "Years 3–4 recuperan y registran información de textos de no ficción.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY05",
+            "text": "Year 3 lee textos informativos para aprender sobre un tema.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -119,6 +148,12 @@
             "text": "Years 3–4 leen libros organizados de distintas maneras y con distintos propósitos, incluida la no ficción.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY03",
+            "text": "Year 3 reconoce un texto informativo, como una noticia, por su propósito.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -135,6 +170,12 @@
             "text": "Years 3–4 desarrollan una actitud positiva hacia la lectura de un rango amplio. El criterio de preferencia no se nombra.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE02",
+            "text": "Year 3 dice qué textos le gustan. Elegir la lectura con un criterio propio no es un paso aparte.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -151,6 +192,12 @@
             "text": "Years 3–4 recuperan información de la no ficción y ven cómo la presentación contribuye al sentido.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA05",
+            "text": "Year 3 usa el índice y los otros elementos de la página para encontrar un contenido.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -167,6 +214,12 @@
             "text": "Years 3–4 recuperan y registran información de textos de no ficción.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY05",
+            "text": "Year 3 localiza un dato en el texto cuando lee con un propósito.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -183,6 +236,12 @@
             "text": "Years 3–4 identifican las ideas principales de más de un párrafo y las resumen.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY04",
+            "text": "Year 3 lee con atención, relee y se corrige para entender.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -199,6 +258,12 @@
             "text": "Years 3–4 redactan material de no ficción y organizan lo que van a escribir a partir de lo leído.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 usa lo que leyó para planear y escribir un texto.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -215,6 +280,12 @@
             "text": "Year 1 compone una oración en voz alta antes de escribirla y secuencia oraciones cortas.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA06",
+            "text": "Ordenar palabras ya dadas para formar una oración es anterior a Year 3. Year 3 analiza la oración.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -231,6 +302,12 @@
             "text": "Year 1 nombra las letras del alfabeto en orden.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY09",
+            "text": "Nombrar todas las letras es de los primeros años. Year 3 usa el sonido y la letra para leer palabras largas.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -247,6 +324,12 @@
             "text": "Years 3–4 discuten ficción, poesía, teatro, no ficción y libros de consulta, y reconocen formas distintas de poesía.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY03",
+            "text": "Year 3 distingue cuentos, poemas y textos informativos por su propósito y sus rasgos.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -263,6 +346,12 @@
             "text": "El habla pide descripciones bien estructuradas y participar en la conversación sobre libros.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 prepara una exposición breve. Recomendar un libro con título y autor no queda aparte.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -279,6 +368,12 @@
             "text": "Years 3–4 infieren sentimientos y motivos de los personajes y, al escribir, crean escenario, personajes y trama.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE03",
+            "text": "Year 3 describe personajes, escenarios y cómo los hechos arman el relato.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -295,6 +390,12 @@
             "text": "Years 3–4 evalúan y corrigen lo escrito. La prueba como contenido no está en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 planifica, escribe y revisa. Resolver una prueba no es el encargo.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -311,6 +412,12 @@
             "text": "El lenguaje figurado se discute en Years 5–6. Years 3–4 hablan de palabras y frases que llaman la atención, sin nombrar la metáfora.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE04",
+            "text": "Year 3 comenta cómo un recurso literario cambia el sentido del texto.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -327,6 +434,12 @@
             "text": "Year 2 usa signos de interrogación y de exclamación para delimitar oraciones.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA11",
+            "text": "Leer los signos de pregunta y de exclamación es anterior. Year 3 trabaja el apóstrofo.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -343,6 +456,12 @@
             "text": "Year 4 amplía el sintagma nominal con adjetivos, sustantivos y frases preposicionales.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA06",
+            "text": "Year 3 reconoce sujeto y verbo en la oración. La función del adjetivo no queda nombrada.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -359,6 +478,12 @@
             "text": "Year 4 trabaja patrones de ortografía. Esas curiosidades del español no están en la lista.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 escribe patrones de letras menos comunes. Palíndromos y curiosidades no son el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -375,6 +500,12 @@
             "text": "Years 3–4 usan el diccionario y discuten el sentido de las palabras. La composición no es un apartado de Year 4.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY10",
+            "text": "Year 3 usa prefijos y sufijos para entender una palabra. La palabra compuesta no es el foco.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -391,6 +522,12 @@
             "text": "Key Stage 2 usa mapas y atlas para localizar países. El mapa político de Venezuela no es el contenido inglés.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K03",
+            "text": "Year 3 ubica los estados de Australia y los países vecinos. El mapa de Venezuela es un contenido nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -407,6 +544,12 @@
             "text": "Year 4 interpreta y presenta datos con gráficos de barras y gráficos de tiempo.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3ST02",
+            "text": "Year 3 lee e interpreta gráficos de datos.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -423,6 +566,12 @@
             "text": "Key Stage 2 localiza países del mundo en mapas, con atención a Europa y a América.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3S02",
+            "text": "Year 3 busca lugares en mapas.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -439,6 +588,12 @@
             "text": "Years 3–4 identifican cómo la presentación contribuye al sentido. La señalética vial no está en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY03",
+            "text": "Year 3 lee las imágenes que acompañan un texto. Las señales de tránsito no son el tema.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -455,6 +610,12 @@
             "text": "Key Stage 2 estudia historia británica y local. Esos nombres venezolanos no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia personas que cambiaron su comunidad. Bolívar, Miranda y Rodríguez son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -471,6 +632,12 @@
             "text": "Primaria en Inglaterra no tiene un programa estatutario de ciudadanía ni de la Constitución venezolana.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K06",
+            "text": "Year 3 explica para qué sirven las reglas. La Constitución de Venezuela es un contenido nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -487,6 +654,12 @@
             "text": "El programa de habla es oral. La Lengua de Señas Venezolana no está en el National Curriculum.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 conversa y respeta el turno. La Lengua de Señas Venezolana no está en este programa.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -503,6 +676,12 @@
             "text": "Years 3–4 leen no ficción. Esos documentos legales venezolanos no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA03",
+            "text": "Year 3 reconoce que cada texto tiene una función. La partida de nacimiento y la cédula son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -519,6 +698,12 @@
             "text": "Year 1 usa mayúscula en nombres y escribe palabras con los fonemas ya enseñados.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY12",
+            "text": "Escribir el propio nombre con seguridad es de los primeros años. Year 3 escribe palabras frecuentes.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -535,6 +720,12 @@
             "text": "Year 2 usa mayúsculas en nombres de personas, lugares y días de la semana.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "La mayúscula de los nombres propios se espera antes de Year 3.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -551,6 +742,12 @@
             "text": "La ortografía de Year 4 no incluye la tilde.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 escribe patrones de letras del inglés. La tilde del español no forma parte de esa ortografía.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -567,6 +764,12 @@
             "text": "Years 3–4 planifican, redactan y revisan textos. El deber con la patria venezolana no está en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K06",
+            "text": "Year 3 explica las reglas de la escuela y qué pasa si no se cumplen.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -583,6 +786,12 @@
             "text": "Years 3–4 añaden prefijos y sufijos y ven cómo cambian la palabra. Los diminutivos del español no están en la lista.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY10",
+            "text": "Year 3 forma palabras con prefijos y sufijos, como en casa, casas y casita.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -599,6 +808,12 @@
             "text": "Years 3–4 usan diccionarios para comprobar el significado. Los juegos de palabras no son un apartado.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 practica la escritura de palabras. Crucigramas y dameros no son el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -615,6 +830,12 @@
             "text": "Years 3–4 revisan la ortografía y la puntuación de lo que escribieron.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 revisa lo que escribe y corrige la ortografía de las palabras frecuentes.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -631,6 +852,12 @@
             "text": "Year 4 amplía el sintagma con adjetivos. Esos adjetivos no concuerdan en género ni en número.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA06",
+            "text": "Year 3 pide concordancia entre sujeto y verbo. La concordancia sustantivo-adjetivo es del español.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -647,6 +874,12 @@
             "text": "Years 3–4 planifican la escritura comentando textos parecidos y ensayan las oraciones en voz alta.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 planifica el texto antes de escribirlo.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -663,6 +896,12 @@
             "text": "Years 3–4 componen y ensayan oraciones en voz alta, incluido el diálogo, antes de escribirlas.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 ensaya una exposición oral. Dictar el texto para que otro lo escriba no es el paso.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -679,6 +918,12 @@
             "text": "Year 1 secuencia oraciones para formar narrativas cortas.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA06",
+            "text": "Armar una oración con tres o cinco palabras ya dadas es anterior a Year 3.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -695,6 +940,12 @@
             "text": "Years 3–4 redactan organizando párrafos, en narrativa y en otros textos.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 escribe textos imaginativos e informativos y los revisa.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -711,6 +962,12 @@
             "text": "Year 2 forma las minúsculas con tamaño relativo correcto. Copiar no es un objetivo de Year 4.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY08",
+            "text": "Copiar para guardar un texto es anterior. Year 3 escribe con letras claras y del mismo tamaño.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -727,6 +984,12 @@
             "text": "Year 4 aplica las reglas de ortografía del apéndice. El dictado no es un contenido aparte.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 escribe palabras con patrones de letras. El dictado no está nombrado.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -743,6 +1006,12 @@
             "text": "Years 3–4 evalúan la propia escritura y la de otros, proponen mejoras y revisan la prueba.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 edita el texto y lo deja listo para publicarlo.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -759,6 +1028,12 @@
             "text": "Years 3–4 aumentan la legibilidad, la constancia y la calidad de la letra unida.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY08",
+            "text": "Year 3 cuida que las letras sean claras y parejas. La caligrafía como arte no es el objetivo.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -775,6 +1050,12 @@
             "text": "El plural en -s o -es se enseña en Year 1. Year 4 no lo vuelve a fijar.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA11",
+            "text": "Marcar el plural con -s o -es es anterior. Year 3 usa el apóstrofo del posesivo plural.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -791,6 +1072,12 @@
             "text": "Year 4 modifica el sustantivo con adjetivos. Esos adjetivos no marcan género.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 amplía el vocabulario. El femenino y el masculino del español no son el contenido.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -807,6 +1094,12 @@
             "text": "Year 4 no forma el femenino cambiando la terminación de la palabra.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 amplía el vocabulario. Formar el femenino cambiando la terminación es del español.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -823,6 +1116,12 @@
             "text": "Years 3–4 amplían vocabulario. No estudian el género por palabras distintas, como en español.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 sabe que una palabra cambia de sentido según el contexto. Pares como hombre/mujer son del español.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -839,6 +1138,12 @@
             "text": "En narrativa, Years 3–4 crean escenario, personajes y trama.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE05",
+            "text": "Year 3 escribe un texto imaginativo a partir de una idea, un título o una imagen.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -855,6 +1160,12 @@
             "text": "Years 3–4 crean trama y escenario. Recontar cuentos conocidos es sobre todo oral, no una reescritura.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE05",
+            "text": "Year 3 adapta personajes y tramas que ya leyó. Reescribir un cuento conocido no es un encargo fijo.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -871,6 +1182,12 @@
             "text": "La ortografía de Year 4 no incluye gue, gui, que ni qui.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 escribe patrones de letras del inglés. Las sílabas gue, gui, que y qui son del español.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -887,6 +1204,12 @@
             "text": "Years 3–4 escriben material que no es narrativo y lo organizan. La reseña como género no se nombra.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 prepara una presentación breve para opinar y da detalles.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -903,6 +1226,12 @@
             "text": "Years 3–4 componen narraciones con escenario, personajes y trama.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE05",
+            "text": "Year 3 crea un texto imaginativo a partir de un inicio.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -919,6 +1248,12 @@
             "text": "Year 2 delimita oraciones con mayúscula y punto, y usa mayúsculas en nombres.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY06",
+            "text": "Year 3 revisa mayúsculas y ortografía al publicar. El punto final se espera desde antes.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -935,6 +1270,12 @@
             "text": "Year 4 no enseña la oposición r/rr.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY11",
+            "text": "Year 3 aplica reglas de ortografía del inglés. La diferencia entre r y rr es del español.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -951,6 +1292,12 @@
             "text": "Year 1 trabaja los grupos consonánticos iniciales.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY09",
+            "text": "Escribir sílabas trabadas, como en clase o flor, es de los primeros años.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -967,6 +1314,12 @@
             "text": "Years 3–4 identifican las ideas principales, las resumen y registran información de la no ficción.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY05",
+            "text": "Year 3 anota las ideas importantes de lo que leyó.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -983,6 +1336,12 @@
             "text": "Year 1 corresponde sonidos y grafías en sílabas simples.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY09",
+            "text": "Escribir sílabas indirectas, como en alto u olmo, es de los primeros años.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -999,6 +1358,12 @@
             "text": "Year 1 escribe palabras con los fonemas y las grafías ya enseñadas, incluidas sílabas CVC.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY09",
+            "text": "Escribir el grupo consonante-vocal-consonante, como en carta, es de los primeros años.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1015,6 +1380,12 @@
             "text": "Year 2 escribe oraciones interrogativas y exclamativas con sus signos.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA11",
+            "text": "Escribir ¿? y ¡! es anterior. Year 3 trabaja el apóstrofo.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1031,6 +1402,12 @@
             "text": "Escucha, responde y expresa respuestas, argumentos y opiniones.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 participa en la conversación, aporta ideas y escucha.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1047,6 +1424,12 @@
             "text": "Se elige el registro adecuado a la situación. Gracias, por favor y los saludos no forman una lista del programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA01",
+            "text": "Year 3 usa las fórmulas de cortesía y el turno según lo formal que sea la situación.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1063,6 +1446,12 @@
             "text": "Articula y justifica respuestas, argumentos y opiniones.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K06",
+            "text": "Year 3 explica quién hace las reglas de la escuela y por qué importan.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -1079,6 +1468,12 @@
             "text": "Years 3–4 conversan sobre libros que les leen y sobre los que leen solos, por turnos.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 dice lo que entendió de un texto y escucha otras lecturas.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1095,6 +1490,12 @@
             "text": "Considera y evalúa puntos de vista distintos, y construye sobre lo que aportan otros.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 escucha al otro y sostiene su idea con razones.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1111,6 +1512,12 @@
             "text": "Mantiene la atención y participa en conversaciones de colaboración.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 conversa para acordar, resolver una diferencia o pedir algo.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1127,6 +1534,12 @@
             "text": "Hace preguntas pertinentes para ampliar lo que entiende.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 pregunta y responde sobre lo que se está estudiando.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1143,6 +1556,12 @@
             "text": "Hace preguntas pertinentes para ampliar su conocimiento.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 pregunta para conseguir la información que necesita.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1159,6 +1578,12 @@
             "text": "Evalúa puntos de vista en la conversación. La comparación de pruebas no está en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 discute ideas con el grupo. Comparar las respuestas de una prueba no es el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1175,6 +1600,12 @@
             "text": "Participa en discusiones y da explicaciones. El cine foro no es un contenido de Year 4.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE02",
+            "text": "Year 3 comenta lo que vio y lo relaciona con su experiencia. El cine foro no está nombrado.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1191,6 +1622,12 @@
             "text": "Years 3–4 discuten palabras y frases, y amplían el vocabulario de lo que leen.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 usa palabras nuevas, más allá de las de todos los días.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1207,6 +1644,12 @@
             "text": "Years 3–4 se familiarizan con cuentos y los recuentan en voz alta.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 cuenta una historia con orden y detalles sobre los personajes.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1223,6 +1666,12 @@
             "text": "Years 3–4 recuentan cuentos. Había una vez y las otras fórmulas no están en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 usa una estructura al narrar. Fórmulas como «había una vez» no son el requisito.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1239,6 +1688,12 @@
             "text": "Da descripciones y explicaciones bien estructuradas, y habla con fluidez.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 informa al grupo con una exposición breve.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1255,6 +1710,12 @@
             "text": "Years 3–4 preparan poemas para leerlos en voz alta y reconocen formas distintas de poesía.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE04",
+            "text": "Year 3 comenta el ritmo y la onomatopeya. Chistes y trabalenguas no son el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1271,6 +1732,12 @@
             "text": "Key Stage 2 entiende las redes, incluido internet, y usa la tecnología de forma segura y responsable.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 discute un tema. La utilidad de la tecnología no queda nombrada.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1287,6 +1754,12 @@
             "text": "Key Stage 2 canta y toca con creciente precisión, fluidez y expresión. La declamación de coplas es, además, inglés.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-music-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9AMU4P01",
+            "text": "En Years 3 y 4 cantan lo que aprendieron. Declamar un poema no es el contenido de música.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/music/years-3-4"
           }
         },
         {
@@ -1303,6 +1776,12 @@
             "text": "Years 3–4 discuten palabras y frases. El repertorio de sonidos de animales no está en el programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 amplía el vocabulario del tema. Los sonidos de los animales no son el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1319,6 +1798,12 @@
             "text": "Da narraciones bien estructuradas para distintos propósitos.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY07",
+            "text": "Year 3 cuenta una historia creada a partir de imágenes.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1335,6 +1820,12 @@
             "text": "Years 3–4 participan en la discusión sobre libros, por turnos y escuchando.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 comenta con otros un texto o un tema que le interesa.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1351,6 +1842,12 @@
             "text": "Year 4 amplía el sintagma nominal con adjetivos modificadores.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LA10",
+            "text": "Year 3 usa más palabras para describir un objeto o una situación.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1367,6 +1864,12 @@
             "text": "Considera puntos de vista y participa en la conversación. La noticia de actualidad no es un apartado.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LY02",
+            "text": "Year 3 comenta un tema de interés. La noticia del día no es un contenido aparte.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1383,6 +1886,12 @@
             "text": "Years 3–4 discuten palabras y frases. Esos dichos populares venezolanos no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9E3LE04",
+            "text": "Year 3 comenta recursos literarios. Los refranes venezolanos son un repertorio nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/english/year-3"
           }
         },
         {
@@ -1399,6 +1908,12 @@
             "text": "Key Stage 2 escucha música en vivo y grabada con atención. Festivales y tradiciones venezolanas no son el contenido.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-music-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9AMU4E01",
+            "text": "En Years 3 y 4 exploran cómo y por qué se presenta la música. El comportamiento del público no es el requisito.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/music/years-3-4"
           }
         },
         {
@@ -1415,6 +1930,12 @@
             "text": "Key Stage 2 aprecia música de distintas tradiciones y de grandes compositores, y desarrolla una idea de la historia de la música.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-music-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9AMU4E01",
+            "text": "En Years 3 y 4 comentan obras que escuchan. Opinar sobre un festival no queda como paso aparte.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/music/years-3-4"
           }
         }
       ]
@@ -1438,6 +1959,12 @@
             "text": "Year 1 describe posición, dirección y movimiento, incluidos giros de cuarto y de medio.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP02",
+            "text": "Orientarse con el propio cuerpo es anterior. Year 3 ubica lugares en un plano.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1454,6 +1981,12 @@
             "text": "Year 4 lee relojes analógicos y digitales de 12 y 24 horas y convierte horas, minutos y segundos.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M03",
+            "text": "Year 3 estima y compara duraciones. Ubicarse en el día y en la semana es más amplio.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1470,6 +2003,12 @@
             "text": "Year 4 compara y clasifica figuras, incluidos cuadriláteros y triángulos, por propiedades y tamaño.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP01",
+            "text": "Year 3 compara objetos por sus rasgos. La diferencia entre figura plana y cuerpo queda dentro de eso.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1486,6 +2025,12 @@
             "text": "Year 2 describe figuras planas por el número de lados. Year 4 clasifica por propiedades, sin volver a contar lados como objetivo.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP01",
+            "text": "Clasificar polígonos por el número de lados es anterior a Year 3.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1502,6 +2047,12 @@
             "text": "Year 2 describe cuerpos e incluye el número de aristas, vértices y caras.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP01",
+            "text": "Nombrar caras, aristas y vértices es anterior. Year 3 clasifica objetos por sus rasgos.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1518,6 +2069,12 @@
             "text": "Year 4 clasifica figuras por propiedades. No separa círculo y circunferencia.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP01",
+            "text": "Year 3 compara formas por sus rasgos. No separa el círculo de la circunferencia.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1534,6 +2091,12 @@
             "text": "Key Stage 2 observa el entorno y lo presenta con métodos que incluyen el croquis.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3SP02",
+            "text": "Year 3 dibuja el plano de un lugar conocido y marca puntos de referencia.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1550,6 +2113,12 @@
             "text": "Year 3 reconoce ángulos y líneas horizontales y verticales. El punto y el plano no se definen en Year 4.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M05",
+            "text": "Trazar el punto y la recta es anterior. Year 3 compara giros con el ángulo recto.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1566,6 +2135,12 @@
             "text": "Year 3 identifica pares de rectas perpendiculares y paralelas.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M05",
+            "text": "Year 3 compara ángulos con el ángulo recto. Las rectas paralelas no quedan nombradas.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1582,6 +2157,12 @@
             "text": "Year 1 compara y empieza a medir longitudes. La distinción convencional / no convencional es de ese tramo.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M02",
+            "text": "Medir con el cuerpo o con una unidad no convencional es anterior. Year 3 usa unidades métricas.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1598,6 +2179,12 @@
             "text": "Year 1 mide longitudes y alturas con unidades al alcance del niño, antes del sistema métrico de años posteriores.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M02",
+            "text": "Medir una superficie con el cuerpo es anterior. Year 3 mide con unidades métricas.",
+            "fit": "anterior",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1614,6 +2201,12 @@
             "text": "Year 3 mide, compara, suma y resta longitudes, masa y capacidad. Year 4 convierte unidades ya conocidas.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M02",
+            "text": "Year 3 mide longitud, masa y capacidad, y compara duraciones.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1630,6 +2223,12 @@
             "text": "Year 4 estima, compara y calcula medidas, incluido el dinero en libras y peniques.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M06",
+            "text": "Year 3 relaciona dólares y centavos y representa cantidades. El bolívar es otra moneda.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1646,6 +2245,12 @@
             "text": "Year 4 reconoce el valor de cada cifra en un número de cuatro cifras y compara números más allá de 1000.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3N01",
+            "text": "Year 3 lee, representa y ordena números más allá de 10 000.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1662,6 +2267,12 @@
             "text": "Year 4 suma y resta números de hasta cuatro cifras con el método en columnas. Las propiedades de la adición se ven antes.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3N03",
+            "text": "Year 3 suma y resta números de dos y tres cifras. El cálculo hasta diez mil no es el que pide.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1678,6 +2289,12 @@
             "text": "Year 4 representa, estima, ordena y compara números más allá de 1000.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3N01",
+            "text": "Year 3 cuenta y lee números más allá de 10 000.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1694,6 +2311,12 @@
             "text": "Year 4 multiplica números de dos y de tres cifras por uno de una cifra. Multiplicar y dividir por 10, 100 y 1000 se fija en Year 5.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3N04",
+            "text": "Year 3 multiplica números de una y dos cifras. Multiplicar por 10 o por 100 no queda aparte.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -1710,6 +2333,12 @@
             "text": "Year 4 interpreta y presenta datos discretos y continuos con gráficos de barras y de tiempo, y usa también pictogramas y tablas.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3ST03",
+            "text": "Year 3 recoge datos, los representa en un gráfico y los interpreta.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         }
       ]
@@ -1733,6 +2362,12 @@
             "text": "Year 3 identifica que los animales, humanos incluidos, necesitan el tipo y la cantidad adecuados de nutrición.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9TDE4K04",
+            "text": "En Years 3 y 4 describen cómo elegir y preparar alimentos sanos. Los grupos de alimentos no se listan.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/design-and-technologies/years-3-4"
           }
         },
         {
@@ -1749,6 +2384,12 @@
             "text": "Year 3 explica que las personas y los demás animales obtienen la nutrición de lo que comen.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HP4P10",
+            "text": "En Years 3 y 4 practican conductas que cuidan la salud propia y la de otros.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/health-and-physical-education/years-3-4"
           }
         },
         {
@@ -1765,6 +2406,12 @@
             "text": "Year 3 trata la nutrición, no la cocina venezolana.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9TDE4K03",
+            "text": "En Years 3 y 4 describen cómo se producen alimentos. Los platos típicos de Venezuela son nacionales.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/design-and-technologies/years-3-4"
           }
         },
         {
@@ -1781,6 +2428,12 @@
             "text": "Year 3 no incluye el gusto por las tradiciones culinarias de Venezuela.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HP4P05",
+            "text": "En Years 3 y 4 valoran la diversidad. Las tradiciones culinarias venezolanas son un contenido nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/health-and-physical-education/years-3-4"
           }
         },
         {
@@ -1797,6 +2450,12 @@
             "text": "Year 3 trata la nutrición del organismo, no el bienestar comunitario.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HP4P10",
+            "text": "En Years 3 y 4 relacionan la alimentación con el bienestar de la comunidad.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/health-and-physical-education/years-3-4"
           }
         },
         {
@@ -1813,6 +2472,12 @@
             "text": "Year 5 decide cómo separar mezclas filtrando, tamizando o evaporando. Year 4 estudia sólidos, líquidos y gases, no esa clasificación.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U04",
+            "text": "Year 3 observa propiedades de sólidos y líquidos. Clasificar mezclas homogéneas y heterogéneas no es el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1829,6 +2494,12 @@
             "text": "Year 5 compara y agrupa materiales según propiedades y entiende las mezclas. Year 4 se queda en los estados de la materia.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U04",
+            "text": "Year 3 describe propiedades observables de sólidos y líquidos, no de las mezclas.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1845,6 +2516,12 @@
             "text": "Year 5 separa mezclas por filtrado, tamizado y evaporación.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U04",
+            "text": "Year 3 no pide separar los componentes de una mezcla.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1861,6 +2538,12 @@
             "text": "Year 5 investiga cambios y mezclas. La indagación científica de Years 3–4 pide preguntas y observaciones, pero el contenido de mezclas es de Year 5.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3I02",
+            "text": "Year 3 planifica una investigación sencilla y observa qué cambia.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1877,6 +2560,12 @@
             "text": "En Years 3–4 se usan los resultados para sacar conclusiones simples, predecir y plantear nuevas preguntas. El contenido de mezclas es de Year 5.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3I01",
+            "text": "Year 3 formula preguntas, observa y saca conclusiones.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1893,6 +2582,12 @@
             "text": "Year 4 agrupa seres vivos, usa claves de clasificación del entorno y reconoce que el ambiente puede cambiar.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara seres vivos y no vivos. La biodiversidad del entorno queda al lado de eso.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1909,6 +2604,12 @@
             "text": "Year 3 explora que las plantas necesitan aire, luz, agua, nutrientes del suelo y espacio.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara ciclos de vida. El papel del agua en los organismos no queda nombrado.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1925,6 +2626,12 @@
             "text": "Year 4 reconoce que los ambientes pueden cambiar y que eso a veces pone en peligro a los seres vivos.",
             "fit": "directo",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 usa una explicación científica para atender una necesidad, como cuidar el agua.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1941,6 +2648,12 @@
             "text": "Year 4 reconoce que un ambiente que cambia puede poner en peligro a los seres vivos. No nombra el cambio climático.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 no estudia el cambio climático. Sí usa explicaciones científicas para un problema.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1957,6 +2670,12 @@
             "text": "Year 4 ve el peligro de un ambiente que cambia. Valorar y proteger no es una frase del programa.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 propone cómo una explicación científica ayuda a cuidar el entorno.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1973,6 +2692,12 @@
             "text": "Year 3 identifica y describe la función de raíz, tallo, hojas y flores.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara el ciclo de vida de las plantas. Clasificarlas y nombrar la función de cada parte queda al lado.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -1989,6 +2714,12 @@
             "text": "Year 3 explora el papel de la flor en el ciclo de las plantas con flor, incluida la formación de la semilla.",
             "fit": "anterior",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara las etapas del ciclo de vida de una planta.",
+            "fit": "directo",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2005,6 +2736,12 @@
             "text": "Year 3 explora que las plantas necesitan aire, luz y agua para vivir y crecer. No nombra la fotosíntesis.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara el ciclo de vida de las plantas. La fotosíntesis no está en Year 3.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2021,6 +2758,12 @@
             "text": "Year 4 agrupa seres vivos y ve ambientes que cambian. No describe la producción de oxígeno.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U01",
+            "text": "Year 3 compara plantas y otros seres vivos. La producción de oxígeno no queda nombrada.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2037,6 +2780,12 @@
             "text": "Year 4 identifica aparatos que funcionan con electricidad y construye un circuito en serie. No cubre todas las formas y fuentes.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U03",
+            "text": "Year 3 identifica fuentes de calor y cómo pasa de un objeto a otro. No cubre todas las formas de energía.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2053,6 +2802,12 @@
             "text": "Key Stage 2 describe la distribución de recursos naturales, incluida la energía.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 mira cómo una explicación científica atiende una necesidad de la comunidad.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2069,6 +2824,12 @@
             "text": "Year 4 identifica aparatos eléctricos. No fija una actitud de consumo.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 relaciona el uso de una explicación científica con el cuidado de un recurso.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2085,6 +2846,12 @@
             "text": "Key Stage 2 estudia recursos naturales, incluida la energía, y el uso del suelo.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3H02",
+            "text": "Year 3 considera el uso responsable de un recurso para resolver un problema de la comunidad.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2101,6 +2868,12 @@
             "text": "Year 5 explica que los objetos sin apoyo caen hacia la Tierra por la gravedad. Year 4 no tiene ese contenido.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3U03",
+            "text": "La gravedad no es de Year 3. Ese año estudia el calor, no la caída de los cuerpos.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2117,6 +2890,12 @@
             "text": "Year 5 observa el efecto de la gravedad y también la resistencia del aire, el agua y la fricción.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3I03",
+            "text": "Year 3 observa y registra. La caída libre y el peso no son la investigación de ese año.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         },
         {
@@ -2133,6 +2912,12 @@
             "text": "Year 5 describe el movimiento de la Tierra y de otros planetas, y explica el día y la noche por la rotación.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9S3I03",
+            "text": "Year 3 registra observaciones de una investigación. Los fenómenos astronómicos no son el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/science/year-3"
           }
         }
       ]
@@ -2156,6 +2941,12 @@
             "text": "Key Stage 2 construye una cronología segura de la historia británica, local y mundial. Esos períodos venezolanos no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia cambios de su comunidad. Los períodos de la historia de Venezuela son un contenido nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2172,6 +2963,12 @@
             "text": "Key Stage 2 estudia las primeras civilizaciones y cómo cambia lo que sabemos del pasado. La historia de la comunicación no es un tema cerrado de Year 4.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 cuenta cómo distintas personas aportaron a los cambios de su comunidad.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2188,6 +2985,12 @@
             "text": "Key Stage 2 hace trabajo de campo del entorno cercano y puede presentarlo con croquis. El caserío venezolano es un ejemplo local, no el contenido inglés.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K05",
+            "text": "Year 3 compara rasgos naturales y construidos de los lugares, y puede dibujar un plano del entorno.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2204,6 +3007,12 @@
             "text": "Key Stage 2 describe clima, ríos, costas y el ciclo del agua, y puede estudiar una región de América.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K05",
+            "text": "Year 3 compara lugares vecinos. El mar Caribe, los ciclones y el agua potable quedan en ese estudio del entorno.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2220,6 +3029,12 @@
             "text": "Key Stage 2 nombra y localiza condados y ciudades del Reino Unido. La organización territorial de Venezuela no está en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K03",
+            "text": "Year 3 ubica los estados y territorios de Australia. La superficie, los estados y Caracas son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2236,6 +3051,12 @@
             "text": "Key Stage 2 estudia sociedades no europeas como contraste con la historia británica. Esos liderazgos venezolanos no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K04",
+            "text": "Year 3 estudia el vínculo de los pueblos originarios de Australia con su territorio. La resistencia indígena venezolana es nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2252,6 +3073,12 @@
             "text": "Key Stage 2 no incluye la historia afrovenezolana ni los alimentos de origen africano en la cocina de Venezuela.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia aportes de personas de distintos orígenes. La historia afrovenezolana es nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2268,6 +3095,12 @@
             "text": "Key Stage 2 puede estudiar a una persona significativa en un estudio local o británico. No incluye la biografía de Bolívar.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia personas que marcaron su comunidad. La juventud de Bolívar es de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2284,6 +3117,12 @@
             "text": "Key Stage 2 no incluye el Juramento del Monte Sacro.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K02",
+            "text": "Year 3 estudia hechos y símbolos de Australia. El Juramento del Monte Sacro es de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2300,6 +3139,12 @@
             "text": "Key Stage 2 no incluye a Ezequiel Zamora ni a Cipriano Castro.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia líderes de su propia historia. Zamora y Castro son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2316,6 +3161,12 @@
             "text": "Key Stage 2 extiende la cronología británica más allá de 1066. No lista presidentes de Venezuela.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 no recorre los presidentes de Venezuela. Estudia cambios de la comunidad local.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2332,6 +3183,12 @@
             "text": "Key Stage 2 no incluye a esos maestros ni el Día del Maestro venezolano.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K01",
+            "text": "Year 3 estudia personas que aportaron a la comunidad. Rodríguez y Prieto Figueroa son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2348,6 +3205,12 @@
             "text": "Key Stage 2 compara la geografía humana de una región del Reino Unido, una de Europa y una de América. No estudia el mestizaje venezolano.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K02",
+            "text": "Year 3 estudia la diversidad de la identidad australiana. El mestizaje venezolano es nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2364,6 +3227,12 @@
             "text": "El National Curriculum de primaria no fija una lección sobre bandera, escudo e himno de Venezuela.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K02",
+            "text": "Year 3 describe símbolos de Australia. Los símbolos patrios de Venezuela son un contenido nacional.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2380,6 +3249,12 @@
             "text": "Year 4 calcula con libras y peniques. No estudia el origen del bolívar.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3M06",
+            "text": "Year 3 representa dólares y centavos. El origen del bolívar es de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
           }
         },
         {
@@ -2396,6 +3271,12 @@
             "text": "Key Stage 2 localiza regiones del Reino Unido, su relieve y el uso del suelo. Esas regiones venezolanas no están en el programa.",
             "fit": "nacional",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K05",
+            "text": "Year 3 compara regiones de Australia y países vecinos. Costa-montaña, Llanos y Guayana son de Venezuela.",
+            "fit": "nacional",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2412,6 +3293,12 @@
             "text": "Key Stage 2 observa rasgos humanos del entorno cercano. Los roles de la escuela no son un apartado.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K07",
+            "text": "Year 3 explica por qué la gente participa en la comunidad y cómo puede aportar el estudiante.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2428,6 +3315,12 @@
             "text": "El programa de habla pide participar en conversaciones de colaboración. Repartir tareas del equipo no es un objetivo de Year 4.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3K06",
+            "text": "Year 3 explica para qué sirven las reglas de convivencia en la escuela.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         },
         {
@@ -2444,6 +3337,12 @@
             "text": "El National Curriculum de 2014 no fija un programa de Year 4 sobre diversidad familiar ni planificación familiar.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-primary-curriculum"
+          },
+          "au": {
+            "code": "AC9HP4P05",
+            "text": "En Years 3 y 4 reconocen que valorar la diversidad cambia el bienestar. La planificación familiar no es el contenido.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/health-and-physical-education/years-3-4"
           }
         },
         {
@@ -2460,6 +3359,12 @@
             "text": "Key Stage 2 usa símbolos y leyenda en mapas. No son las señales de tránsito.",
             "fit": "parcial",
             "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9HS3S02",
+            "text": "Year 3 lee mapas. Las señales de tránsito para conductores y peatones no quedan nombradas.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
           }
         }
       ]

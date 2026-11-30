@@ -3,6 +3,7 @@ import {
   FIT_LABEL,
   GRADE3_STANDARDS_CROSSWALK,
   type Grade3CrosswalkRow,
+  type StandardCell,
 } from "../lib/eoschool-grade3-standards-crosswalk";
 import { GRADE3_PROGRAM_GAPS } from "../lib/eoschool-grade3-gaps";
 import {
@@ -18,7 +19,6 @@ interface Props {
 
 const { mode = "compare" } = Astro.props;
 const gaps = mode === "gaps";
-const viewName = gaps ? "gaps-area" : "standards-area";
 const viewId = gaps ? "gaps" : "standards";
 const { areas } = gaps ? GRADE3_PROGRAM_GAPS : GRADE3_STANDARDS_CROSSWALK;
 const covered = learningsCoveredThroughDay(STANDARDS_PROGRESS_THROUGH_DAY);
@@ -26,72 +26,147 @@ const tones = ["a", "b", "c", "d"] as const;
 const starSlots = [0, 1, 2, 3, 4];
 
 type RatedRow = Grade3CrosswalkRow & {
+  id: string;
   tone: (typeof tones)[number];
   covered: boolean;
   vzlaStars: number;
   usStars: number;
   ukStars: number;
+  auStars: number;
   bestVzla: boolean;
   bestUs: boolean;
   bestUk: boolean;
+  bestAu: boolean;
 };
 
-function groupsOf(rows: RatedRow[]) {
-  const groups: { title: string; rows: RatedRow[] }[] = [];
+type Group = { id: string; title: string; rows: RatedRow[] };
+
+function groupsOf(areaId: string, rows: RatedRow[]): Group[] {
+  const groups: Group[] = [];
   for (const row of rows) {
     const last = groups[groups.length - 1];
     if (last && last.title === row.unitTitle) last.rows.push(row);
-    else groups.push({ title: row.unitTitle, rows: [row] });
+    else groups.push({ id: `${areaId}-${groups.length}`, title: row.unitTitle, rows: [row] });
+  }
+  for (const group of groups) {
+    group.rows.forEach((row, index) => {
+      row.id = `${group.id}-${index}`;
+    });
   }
   return groups;
 }
 
 const panels = areas.map((area) => {
   const rows: RatedRow[] = area.rows.map((row, index) => {
-    const vzlaStars = gaps ? 0 : venezuelaStars(row.us, row.uk);
+    const vzlaStars = gaps ? 0 : venezuelaStars(row.us, row.uk, row.au);
     const usStars = foreignStars(row.us);
     const ukStars = foreignStars(row.uk);
-    const best = Math.max(vzlaStars, usStars, ukStars);
+    const auStars = foreignStars(row.au);
+    const best = Math.max(vzlaStars, usStars, ukStars, auStars);
     return {
       ...row,
+      id: "",
       tone: tones[index % tones.length],
       covered: covered.has(row.learning),
       vzlaStars,
       usStars,
       ukStars,
+      auStars,
       bestVzla: !gaps && vzlaStars === best,
       bestUs: usStars === best,
       bestUk: ukStars === best,
+      bestAu: auStars === best,
     };
   });
-  return { ...area, groups: groupsOf(rows) };
+  return { ...area, groups: groupsOf(area.id, rows) };
 });
 
 function starLabel(count: number, best: boolean) {
   return best ? `${count} de 5. La mejor de la fila.` : `${count} de 5.`;
 }
+
+function pickCss() {
+  const rules: string[] = [];
+  for (const area of panels) {
+    const areaInput = `${viewId}-area-${area.id}`;
+    rules.push(`#${areaInput}:checked ~ .standards-body .standards-panel[data-area="${area.id}"]{display:flex}`);
+    rules.push(`#${areaInput}:checked ~ .standards-tree label[for="${areaInput}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`);
+    for (const group of area.groups) {
+      const topicInput = `${viewId}-topic-${group.id}`;
+      rules.push(`#${topicInput}:checked ~ .standards-body .standards-panel[data-area="${area.id}"]{display:flex}`);
+      rules.push(`#${topicInput}:checked ~ .standards-body .standards-unit:not([data-topic="${group.id}"]){display:none}`);
+      rules.push(`#${topicInput}:checked ~ .standards-tree label[for="${topicInput}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`);
+      for (const row of group.rows) {
+        const rowInput = `${viewId}-row-${row.id}`;
+        rules.push(`#${rowInput}:checked ~ .standards-body .standards-panel[data-area="${area.id}"]{display:flex}`);
+        rules.push(`#${rowInput}:checked ~ .standards-body .standards-unit:not([data-topic="${group.id}"]){display:none}`);
+        rules.push(`#${rowInput}:checked ~ .standards-body .standards-row:not([data-row="${row.id}"]){display:none}`);
+        rules.push(`#${rowInput}:checked ~ .standards-tree label[for="${rowInput}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`);
+      }
+    }
+  }
+  return rules.join("");
+}
+
+const placesOf = (row: RatedRow) =>
+  [
+    { title: "Venezuela", stars: row.vzlaStars, best: row.bestVzla, text: row.learning, cell: null as StandardCell | null },
+    { title: "Estados Unidos", stars: row.usStars, best: row.bestUs, text: row.us.text, cell: row.us },
+    { title: "Inglaterra", stars: row.ukStars, best: row.bestUk, text: row.uk.text, cell: row.uk },
+    { title: "Australia", stars: row.auStars, best: row.bestAu, text: row.au.text, cell: row.au },
+  ] as const;
 ---
 
 <div class="standards-compare">
+  <style is:inline set:html={pickCss()}></style>
   {
-    panels.map((area, index) => (
+    panels.map((area, areaIndex) => (
       <input
-        class="standards-rail__input"
+        class="standards-pick"
         type="radio"
-        name={viewName}
-        id={`${viewId}-${area.id}`}
-        data-area={area.id}
-        checked={index === 0}
+        name={`${viewId}-pick`}
+        id={`${viewId}-area-${area.id}`}
+        checked={areaIndex === 0}
       />
     ))
   }
-  <nav class="standards-rail" aria-label="Materias">
+  {
+    panels.flatMap((area) =>
+      area.groups.flatMap((group) => [
+        <input class="standards-pick" type="radio" name={`${viewId}-pick`} id={`${viewId}-topic-${group.id}`} />,
+        ...group.rows.map((row) => (
+          <input class="standards-pick" type="radio" name={`${viewId}-pick`} id={`${viewId}-row-${row.id}`} />
+        )),
+      ]),
+    )
+  }
+
+  <nav class="standards-tree" aria-label="Materias, temas y subtemas">
     {
-      panels.map((area) => (
-        <label class="standards-rail__btn" for={`${viewId}-${area.id}`} data-area={area.id} title={area.title}>
-          <span class="material-symbols-outlined" aria-hidden="true">{area.icon}</span>
-          <span class="page-title-sr">{area.title}</span>
-        </label>
+      panels.map((area, areaIndex) => (
+        <details class="standards-tree__branch" open={areaIndex === 0}>
+          <summary class="standards-tree__summary">
+            <span class="material-symbols-outlined standards-tree__twist" aria-hidden="true">chevron_right</span>
+            <label class="standards-tree__label" for={`${viewId}-area-${area.id}`}>{area.title}</label>
+          </summary>
+          {
+            area.groups.map((group) => (
+              <details class="standards-tree__branch">
+                <summary class="standards-tree__summary">
+                  <span class="material-symbols-outlined standards-tree__twist" aria-hidden="true">chevron_right</span>
+                  <label class="standards-tree__label" for={`${viewId}-topic-${group.id}`}>{group.title}</label>
+                </summary>
+                <div class="standards-tree__leaves">
+                  {
+                    group.rows.map((row) => (
+                      <label class="standards-tree__label standards-tree__leaf" for={`${viewId}-row-${row.id}`}>{row.learning}</label>
+                    ))
+                  }
+                </div>
+              </details>
+            ))
+          }
+        </details>
       ))
     }
   </nav>
@@ -103,43 +178,31 @@ function starLabel(count: number, best: boolean) {
           <section class="standards-panel" data-area={area.id} aria-label={area.title}>
             {
               area.groups.map((group) => (
-                <section class="standards-unit">
+                <section class="standards-unit" data-topic={group.id}>
                   <h3 class="standards-unit__title">{group.title}</h3>
                   {
                     group.rows.map((row) => (
-                      <div class:list={["standards-row", `standards-row--${row.tone}`]}>
+                      <div class:list={["standards-row", `standards-row--${row.tone}`]} data-row={row.id}>
                         <div class="standards-row__cards">
-                          <article class:list={["product-dash__card", "standards-card", row.bestVzla && "standards-card--best"]}>
-                            <p class="standards-card__place">Venezuela</p>
-                            <p class="standards-card__text">{row.learning}</p>
-                            <p class="standards-stars" aria-label={starLabel(row.vzlaStars, row.bestVzla)}>
-                              {starSlots.map((slot) => (
-                                <span class:list={["material-symbols-outlined", "standards-star", slot < row.vzlaStars && "standards-star--on"]} aria-hidden="true">star</span>
-                              ))}
-                            </p>
-                          </article>
-                          <article class:list={["product-dash__card", "standards-card", row.bestUs && "standards-card--best"]}>
-                            <p class="standards-card__place">Estados Unidos</p>
-                            <a class="standards-card__code" href={row.us.href} rel="noopener noreferrer">{row.us.code}</a>
-                            <p class="standards-card__text">{row.us.text}</p>
-                            <span class:list={["standards-fit", `standards-fit--${row.us.fit}`]}>{FIT_LABEL[row.us.fit]}</span>
-                            <p class="standards-stars" aria-label={starLabel(row.usStars, row.bestUs)}>
-                              {starSlots.map((slot) => (
-                                <span class:list={["material-symbols-outlined", "standards-star", slot < row.usStars && "standards-star--on"]} aria-hidden="true">star</span>
-                              ))}
-                            </p>
-                          </article>
-                          <article class:list={["product-dash__card", "standards-card", row.bestUk && "standards-card--best"]}>
-                            <p class="standards-card__place">Inglaterra</p>
-                            <a class="standards-card__code" href={row.uk.href} rel="noopener noreferrer">{row.uk.code}</a>
-                            <p class="standards-card__text">{row.uk.text}</p>
-                            <span class:list={["standards-fit", `standards-fit--${row.uk.fit}`]}>{FIT_LABEL[row.uk.fit]}</span>
-                            <p class="standards-stars" aria-label={starLabel(row.ukStars, row.bestUk)}>
-                              {starSlots.map((slot) => (
-                                <span class:list={["material-symbols-outlined", "standards-star", slot < row.ukStars && "standards-star--on"]} aria-hidden="true">star</span>
-                              ))}
-                            </p>
-                          </article>
+                          {
+                            placesOf(row).map((place) => (
+                              <article class:list={["product-dash__card", "standards-card", place.best && "standards-card--best"]}>
+                                <p class="standards-card__place">{place.title}</p>
+                                {place.cell ? (
+                                  <a class="standards-card__code" href={place.cell.href} rel="noopener noreferrer">{place.cell.code}</a>
+                                ) : null}
+                                <p class="standards-card__text">{place.text}</p>
+                                {place.cell ? (
+                                  <span class:list={["standards-fit", `standards-fit--${place.cell.fit}`]}>{FIT_LABEL[place.cell.fit]}</span>
+                                ) : null}
+                                <p class="standards-stars" aria-label={starLabel(place.stars, place.best)}>
+                                  {starSlots.map((slot) => (
+                                    <span class:list={["material-symbols-outlined", "standards-star", slot < place.stars && "standards-star--on"]} aria-hidden="true">star</span>
+                                  ))}
+                                </p>
+                              </article>
+                            ))
+                          }
                         </div>
                         <p class="standards-row__mark">
                           {!gaps && row.covered ? (
@@ -190,19 +253,19 @@ function starLabel(count: number, best: boolean) {
   .standards-compare {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     padding-left: 0;
   }
 
   .standards-body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     flex: 1;
     min-width: 0;
   }
 
-  .standards-rail__input {
+  .standards-pick {
     position: absolute;
     width: 0.0625rem;
     height: 0.0625rem;
@@ -214,75 +277,92 @@ function starLabel(count: number, best: boolean) {
     border: 0;
   }
 
-  .standards-rail {
+  .standards-tree {
     position: sticky;
     top: var(--space-padding);
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--rail-gap);
-    width: 3.125rem;
-    flex: 0 0 3.125rem;
-    padding-left: 0;
-    padding-right: 0;
+    width: 16rem;
+    flex: 0 0 16rem;
+    max-height: 36rem;
+    overflow-y: auto;
+    padding-right: var(--rail-gap);
   }
 
-  .standards-rail__btn {
+  .standards-tree__branch {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--button-size);
-    height: var(--button-size);
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .standards-tree__branch .standards-tree__branch {
+    padding-left: var(--space-padding);
+  }
+
+  .standards-tree__summary {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--rail-gap);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .standards-tree__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .standards-tree__twist {
+    flex: 0 0 auto;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: var(--icon-size);
+  }
+
+  .standards-tree__branch[open] > .standards-tree__summary .standards-tree__twist {
+    transform: rotate(90deg);
+  }
+
+  .standards-tree__label {
+    display: block;
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: 0.25rem;
+    font-size: var(--font-size-xs);
+    line-height: 1.3;
     color: var(--color-text);
     background: transparent;
-    border: var(--border-width) solid var(--color-border);
+    border: var(--border-width) solid transparent;
     border-radius: var(--border-radius);
     cursor: pointer;
   }
 
-  .standards-rail__btn .material-symbols-outlined {
-    font-size: var(--icon-size);
-  }
-
-  .standards-rail__input[data-area="len"]:checked ~ .standards-rail label[data-area="len"],
-  .standards-rail__input[data-area="mat"]:checked ~ .standards-rail label[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:checked ~ .standards-rail label[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:checked ~ .standards-rail label[data-area="ide"],
-  .standards-rail__input[data-area="len"]:focus-visible ~ .standards-rail label[data-area="len"],
-  .standards-rail__input[data-area="mat"]:focus-visible ~ .standards-rail label[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:focus-visible ~ .standards-rail label[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:focus-visible ~ .standards-rail label[data-area="ide"] {
-    color: var(--color-bg);
-    background: var(--color-text);
-    border-color: var(--color-text);
+  .standards-tree__leaves {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-left: var(--space-padding);
   }
 
   .standards-main {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     min-width: 0;
   }
 
   .standards-panel {
     display: none;
     flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .standards-rail__input[data-area="len"]:checked ~ .standards-body .standards-panel[data-area="len"],
-  .standards-rail__input[data-area="mat"]:checked ~ .standards-body .standards-panel[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:checked ~ .standards-body .standards-panel[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:checked ~ .standards-body .standards-panel[data-area="ide"] {
-    display: flex;
+    gap: var(--rail-gap);
   }
 
   .standards-unit {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
   }
 
   .standards-unit__title {
@@ -296,8 +376,8 @@ function starLabel(count: number, best: boolean) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: var(--rail-gap);
+    padding: var(--rail-gap);
     border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-text) 22%, var(--color-border));
   }
 
@@ -319,9 +399,9 @@ function starLabel(count: number, best: boolean) {
 
   .standards-row__cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     min-width: 0;
   }
 
@@ -342,8 +422,8 @@ function starLabel(count: number, best: boolean) {
   .standards-card.product-dash__card {
     height: auto;
     min-height: 0;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: var(--rail-gap);
+    padding: var(--rail-gap);
     background: var(--color-bg);
     border-color: var(--color-border);
     cursor: default;
@@ -372,18 +452,6 @@ function starLabel(count: number, best: boolean) {
     margin: 0;
   }
 
-  .standards-card__place {
-    position: absolute;
-    width: 0.0625rem;
-    height: 0.0625rem;
-    padding: 0;
-    margin: -0.0625rem;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .standards-card__place,
   .standards-card__code {
     font-size: var(--font-size-xs);
@@ -391,6 +459,7 @@ function starLabel(count: number, best: boolean) {
 
   .standards-card__place {
     color: var(--color-muted);
+    font-weight: 650;
   }
 
   .standards-card__code {
@@ -454,4 +523,26 @@ function starLabel(count: number, best: boolean) {
     color: var(--color-muted);
   }
 
+  @media (max-width: 63.999rem) {
+    .standards-row__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .standards-compare {
+      flex-direction: column;
+    }
+
+    .standards-tree {
+      position: static;
+      width: auto;
+      flex-basis: auto;
+      max-height: 14rem;
+    }
+
+    .standards-row__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>

@@ -16,6 +16,7 @@ export type Grade3CrosswalkRow = {
   learning: string;
   us: StandardCell;
   uk: StandardCell;
+  au: StandardCell;
 };
 
 export type Grade3CrosswalkArea = {

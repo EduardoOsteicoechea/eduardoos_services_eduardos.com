@@ -23,11 +23,11 @@ describe("grade 3 standards crosswalk", () => {
     }
   });
 
-  it("gives each row a US cell and an England cell with a known fit", () => {
+  it("gives each row a US cell, an England cell and an Australia cell with a known fit", () => {
     for (const area of GRADE3_STANDARDS_CROSSWALK.areas) {
       expect(area.icon.trim().length).toBeGreaterThan(0);
       for (const row of area.rows) {
-        for (const cell of [row.us, row.uk]) {
+        for (const cell of [row.us, row.uk, row.au]) {
           expect(fits.has(cell.fit)).toBe(true);
           expect(cell.code.trim().length).toBeGreaterThan(0);
           expect(cell.text.trim().length).toBeGreaterThan(0);
@@ -45,12 +45,17 @@ describe("grade 3 standards crosswalk", () => {
     expect(foreignStars({ code: "4.NBT.A.2", text: "x", fit: "parcial", href: "https://example.com" })).toBe(3);
     expect(foreignStars({ code: "K.G.A.1", text: "x", fit: "anterior", href: "https://example.com" })).toBe(2);
     expect(foreignStars({ code: "C3 D2.His.1.3-5", text: "x", fit: "nacional", href: "https://example.com" })).toBe(2);
+    expect(foreignStars({ code: "AC9M3N01", text: "x", fit: "directo", href: "https://example.com" })).toBe(5);
+    expect(foreignStars({ code: "AC9HP4P10", text: "x", fit: "directo", href: "https://example.com" })).toBe(4);
+    expect(foreignStars({ code: "AC9AMU4P01", text: "x", fit: "directo", href: "https://example.com" })).toBe(4);
     const nacional = { code: "Hi/KS2", text: "x", fit: "nacional" as const, href: "https://example.com" };
     const anterior = { code: "RF.K.1.d", text: "x", fit: "anterior" as const, href: "https://example.com" };
     const directo = { code: "RI.3.3", text: "x", fit: "directo" as const, href: "https://example.com" };
     expect(venezuelaStars(nacional, nacional)).toBe(5);
+    expect(venezuelaStars(nacional, nacional, nacional)).toBe(5);
     expect(venezuelaStars(anterior, anterior)).toBe(2);
     expect(venezuelaStars(directo, directo)).toBe(4);
+    expect(venezuelaStars(directo, directo, anterior)).toBe(3);
   });
 
   it("marks the grade-3 learnings already scheduled through day 38", () => {

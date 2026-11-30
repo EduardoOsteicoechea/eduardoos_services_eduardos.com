@@ -4,7 +4,7 @@ import type { StandardCell } from "./eoschool-grade3-standards-crosswalk";
 /** Instructional day the comparison marks as already taught. */
 export const STANDARDS_PROGRESS_THROUGH_DAY = 38;
 
-const BAND_CODE = /Y3-4|Y3–4|KS2|3-5|3–5|Spoken|MS-/;
+const BAND_CODE = /Y3-4|Y3–4|KS2|3-5|3–5|Spoken|MS-|AC9HP4|AC9TD[EI]4|AC9A(?:DA|DR|MA|MU|VA)4/;
 
 /** Same skill at one year (Grade 3 or Year 4) scores higher than a two-year or key-stage band. */
 export function foreignStars(cell: StandardCell): number {
@@ -13,11 +13,11 @@ export function foreignStars(cell: StandardCell): number {
   return 2;
 }
 
-/** Venezuela states the learning. It leads when the other two only name a nearby skill. */
-export function venezuelaStars(us: StandardCell, uk: StandardCell): number {
-  if (us.fit === "nacional" && uk.fit === "nacional") return 5;
-  if (us.fit === "anterior" && uk.fit === "anterior") return 2;
-  if (us.fit === "anterior" || uk.fit === "anterior") return 3;
+/** Venezuela states the learning. It leads when every other column only names a nearby national skill. */
+export function venezuelaStars(...cells: StandardCell[]): number {
+  if (cells.length > 0 && cells.every((cell) => cell.fit === "nacional")) return 5;
+  if (cells.length > 0 && cells.every((cell) => cell.fit === "anterior")) return 2;
+  if (cells.some((cell) => cell.fit === "anterior")) return 3;
   return 4;
 }
 
