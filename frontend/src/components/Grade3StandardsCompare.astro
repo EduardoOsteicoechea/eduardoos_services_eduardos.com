@@ -540,25 +540,22 @@ const placesOf = (row: RatedRow) =>
   }
 
   .standards-dots {
-    position: fixed;
+    position: sticky;
     top: 0;
-    right: 0;
     z-index: 25;
+    flex: 0 0 30px;
     width: 30px;
     height: 100vh;
-    overflow: hidden;
-    pointer-events: none;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .standards-dots__track {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.625rem;
+    width: 30px;
   }
 
   .standards-dots__dot {
@@ -568,7 +565,6 @@ const placesOf = (row: RatedRow) =>
     min-width: 0.625rem;
     min-height: 0.625rem;
     padding: 0;
-    pointer-events: auto;
     background: var(--color-bg);
     border: 0.125rem solid #9a9a9a;
     border-radius: 50%;
@@ -578,6 +574,7 @@ const placesOf = (row: RatedRow) =>
   .standards-dots__dot--current {
     background: #1f9d55;
     border-color: #1f9d55;
+    transform: scale(1.15);
   }
 
   @media (max-width: 63.999rem) {
