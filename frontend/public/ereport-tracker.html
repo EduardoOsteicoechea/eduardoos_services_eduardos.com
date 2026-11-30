@@ -2960,6 +2960,7 @@ function renderItem(sec, grp, item, itemIdx, itemCount) {
       <span class="item-status-badge ${badgeClass}" title="${escapeAttr(statusBadgeTitle(eff))}" aria-label="${escapeAttr(statusBadgeTitle(eff))}">${mi(statusBadgeIcon(eff))}</span>
       ${renderSessionBadge(item)}
       ${renderInplace("input", "inplace-nombre", item.nombre || "", "Nombre corto de la incidencia")}
+      <button type="button" class="ghost" data-act="copy-id" title="Copiar ID de la incidencia" aria-label="Copiar ID de la incidencia">${mi("content_copy")}</button>
       ${renderMoveButtons("move-item", idx > 0, idx < count - 1, "Subir incidencia", "Bajar incidencia")}
       ${allowDelete() ? `<button type="button" class="danger" data-act="remove" title="Eliminar incidencia">${mi("delete")}</button>` : ""}
     </div>
@@ -3458,6 +3459,22 @@ function render() {
         labelEl.onblur = () => updateStatus();
       }
     });
+    const copyIdBtn = card.querySelector('[data-act="copy-id"]');
+    if (copyIdBtn) copyIdBtn.onclick = (e) => {
+      e.stopPropagation();
+      const id = String(iid || "").trim();
+      if (!id) {
+        toast("Esta incidencia no tiene ID.");
+        return;
+      }
+      const done = () => toast("ID copiado.");
+      const fail = () => toast("No se pudo copiar el ID.");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(done, fail);
+        return;
+      }
+      fail();
+    };
     const removeBtn = card.querySelector('[data-act="remove"]');
     if (removeBtn) removeBtn.onclick = () => removeItem(sid, gid, iid);
     const imgInc = card.querySelector(".img-incidencia");

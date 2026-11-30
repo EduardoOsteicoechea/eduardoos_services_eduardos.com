@@ -186,7 +186,9 @@ describe("vendored tracker assets", () => {
     expect(tracker).toContain("function renderMoveButtons(");
     expect(tracker).toContain('data-act="move-section"');
     expect(tracker).toContain('data-act="move-group"');
+    expect(tracker).toContain('data-act="copy-id"');
     expect(tracker).toContain('data-act="move-item"');
+    expect(tracker.indexOf('data-act="copy-id"')).toBeLessThan(tracker.indexOf('data-act="move-item"'));
     expect(tracker).toContain("keyboard_arrow_up");
     expect(tracker).toContain("keyboard_arrow_down");
     expect(tracker).toContain('root.querySelectorAll(\'[data-act="move-section"]\')');
