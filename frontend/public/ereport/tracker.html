@@ -194,15 +194,29 @@ body.sidebar-collapsed .sidebar {
 .nav-sec.is-active .nav-sec-label { color: var(--warning); }
 .sidebar-footer {
   flex: 0 0 auto;
-  display: flex; gap: 0.4rem; justify-content: center;
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.55rem;
   border-top: 0.125rem solid color-mix(in srgb, var(--ink) 25%, transparent);
 }
+.sidebar-footer__scroll {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
 .sidebar-footer button {
   width: 2.2rem; height: 2.2rem; padding: 0; border-radius: var(--radius);
+  display: inline-flex; align-items: center; justify-content: center;
   background: transparent; color: var(--ink);
   border: 0.125rem solid color-mix(in srgb, var(--ink) 55%, transparent);
   cursor: pointer; font-size: 1.1rem; font-weight: 700;
+}
+.sidebar-footer button:hover,
+.sidebar-footer button:focus-visible {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  outline: none;
 }
 
 .nav-tip {
@@ -1317,8 +1331,11 @@ body:not(.theme-dark) .item-card.is-no_aplica {
       <nav id="nav-rail" aria-label="Incidencias por sección"></nav>
     </div>
     <div class="sidebar-footer">
-      <button type="button" id="scroll-top" title="Ir arriba" aria-label="Ir arriba"><span class="material-icons">keyboard_arrow_up</span></button>
-      <button type="button" id="scroll-bottom" title="Ir abajo" aria-label="Ir abajo"><span class="material-icons">keyboard_arrow_down</span></button>
+      <button type="button" id="sidebar-collapse" title="Ocultar sidebar" aria-label="Ocultar sidebar" aria-expanded="true"><span class="material-icons" aria-hidden="true">chevron_right</span></button>
+      <div class="sidebar-footer__scroll">
+        <button type="button" id="scroll-top" title="Ir arriba" aria-label="Ir arriba"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+        <button type="button" id="scroll-bottom" title="Ir abajo" aria-label="Ir abajo"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
+      </div>
     </div>
   </aside>
 </div>
@@ -4133,7 +4150,9 @@ function applySiteTextScale(scale) {
 }
 
 function toggleSidebar() {
-  document.body.classList.toggle("sidebar-collapsed");
+  const collapsed = document.body.classList.toggle("sidebar-collapsed");
+  const btn = document.getElementById("sidebar-collapse");
+  if (btn) btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
 }
 function fontUp() {
   var cur = readSiteTextScale();
@@ -4336,6 +4355,7 @@ document.getElementById("progress-close").onclick = () => closeProgressModal();
 document.getElementById("progress-modal").addEventListener("click", (e) => {
   if (e.target.id === "progress-modal") closeProgressModal();
 });
+document.getElementById("sidebar-collapse").onclick = () => toggleSidebar();
 document.getElementById("scroll-top").onclick = () => {
   const scroller = mainScrollEl();
   if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
