@@ -326,6 +326,8 @@ describe("eReport workspace chrome", () => {
     expect(workspaceSrc).toContain('onWin("ereport-ui-scale"');
     expect(workspaceSrc).toContain('onWin("ereport-theme"');
     expect(workspaceSrc).toContain("data-ids-org");
+    expect(workspaceSrc).toContain("data-ids-branch");
+    expect(workspaceSrc).toContain("EDUARDOOS_BRANCH_ID");
     expect(workspaceSrc).toContain("fillIdsFields");
     expect(workspaceSrc).toContain("createReportInvite(");
     expect(workspaceSrc).toContain('name="hours"');

@@ -168,7 +168,7 @@ import Layout from "../../layouts/Layout.astro";
     <div class="ereport-modal" data-modal="ids" hidden>
       <div class="panel ereport-ids-panel" role="dialog" aria-modal="true" aria-labelledby="ereport-ids-title">
         <h2 id="ereport-ids-title">IDs del reporte</h2>
-        <p class="hint">Úsalos con el connector / API key (`EDUARDOOS_ORG_ID`, `EDUARDOOS_REPORT_ID`).</p>
+        <p class="hint">Úsalos con el connector / API key (`EDUARDOOS_ORG_ID`, `EDUARDOOS_REPORT_ID`, `EDUARDOOS_BRANCH_ID`).</p>
         <form class="ereport-ids-form" data-ids-form>
           <label for="ereport-modal-org-id">
             Org ID
@@ -192,11 +192,23 @@ import Layout from "../../layouts/Layout.astro";
               data-ids-report
             />
           </label>
+          <label for="ereport-modal-branch-id">
+            Branch ID
+            <input
+              id="ereport-modal-branch-id"
+              type="text"
+              readonly
+              spellcheck="false"
+              autocomplete="off"
+              data-ids-branch
+            />
+          </label>
           <p class="ereport-hub__error" data-ids-copy-status hidden></p>
           <div class="ereport-modal-actions">
             <button class="btn" type="button" data-copy-id="org">Copiar org</button>
             <button class="btn" type="button" data-copy-id="report">Copiar report</button>
-            <button class="btn btn--primary" type="button" data-copy-id="both">Copiar ambos</button>
+            <button class="btn" type="button" data-copy-id="branch">Copiar branch</button>
+            <button class="btn btn--primary" type="button" data-copy-id="both">Copiar todos</button>
             <button class="btn" type="button" data-close-modal>Cerrar</button>
           </div>
         </form>
@@ -626,11 +638,12 @@ import Layout from "../../layouts/Layout.astro";
       stopBranchClocks();
       paintBranchStatus();
       syncBranchSessionButtons();
+      fillIdsFields();
     };
 
     const applyBranchState = (view: EreportBranchView) => {
       const card: EreportBranchCard | undefined = view.branch;
-      branchUserId = card?.creatorUserId || branchUserId;
+      branchUserId = card?.branchId || card?.creatorUserId || branchUserId;
       branchCanEdit = view.canEdit === true;
       branchLabel = card?.creatorLabel || branchLabel;
       branchUpdatedAt = card?.updatedAt || "";
@@ -639,6 +652,7 @@ import Layout from "../../layouts/Layout.astro";
       if (view.payload) payload = view.payload;
       syncBranchClocks();
       syncBranchSessionButtons();
+      fillIdsFields();
     };
 
     const refreshBranchView = async (reloadTracker: boolean) => {
@@ -764,6 +778,8 @@ import Layout from "../../layouts/Layout.astro";
       const reportVal = liveReportId();
       const orgInput = hostEl.querySelector("[data-ids-org]");
       const reportInput = hostEl.querySelector("[data-ids-report]");
+      const branchInput = hostEl.querySelector("[data-ids-branch]");
+      const branchVal = branchUserId.trim();
       if (orgInput instanceof HTMLInputElement) {
         orgInput.value = orgVal;
         orgInput.defaultValue = orgVal;
@@ -773,6 +789,12 @@ import Layout from "../../layouts/Layout.astro";
         reportInput.value = reportVal;
         reportInput.defaultValue = reportVal;
         reportInput.title = reportVal;
+      }
+      if (branchInput instanceof HTMLInputElement) {
+        branchInput.value = branchVal;
+        branchInput.defaultValue = branchVal;
+        branchInput.title = branchVal;
+        branchInput.placeholder = branchVal ? "" : "Abre una rama para ver su ID";
       }
     };
 
@@ -1375,12 +1397,15 @@ import Layout from "../../layouts/Layout.astro";
         const kind = copyId.dataset.copyId;
         const orgVal = liveOrgId();
         const reportVal = liveReportId();
+        const branchVal = branchUserId.trim();
         const text =
           kind === "org"
             ? orgVal
             : kind === "report"
               ? reportVal
-              : `EDUARDOOS_ORG_ID=${orgVal}\nEDUARDOOS_REPORT_ID=${reportVal}`;
+              : kind === "branch"
+                ? branchVal
+                : `EDUARDOOS_ORG_ID=${orgVal}\nEDUARDOOS_REPORT_ID=${reportVal}\nEDUARDOOS_BRANCH_ID=${branchVal}`;
         const status =
           document.querySelector("[data-ids-copy-status]") || root.querySelector("[data-ids-copy-status]");
         if (!text.trim()) {

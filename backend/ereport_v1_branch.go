@@ -30,6 +30,7 @@ func v1BranchCard(meta ereportBranchMeta) map[string]any {
 		label = displayOwnerSafe(label)
 	}
 	return map[string]any{
+		"branchId":            meta.CreatorUserID,
 		"creatorUserId":       meta.CreatorUserID,
 		"creatorLabel":        label,
 		"createdAt":           meta.CreatedAt,

@@ -342,6 +342,7 @@ func (a *App) writeBranchView(w http.ResponseWriter, r *http.Request, user *User
 
 func branchCard(meta ereportBranchMeta, sessions ereportBranchSessionFile, callerID string) map[string]any {
 	card := map[string]any{
+		"branchId":            meta.CreatorUserID,
 		"creatorUserId":       meta.CreatorUserID,
 		"creatorLabel":        meta.CreatorLabel,
 		"createdAt":           meta.CreatedAt,

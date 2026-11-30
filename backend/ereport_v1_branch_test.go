@@ -92,7 +92,7 @@ func TestEreportV1BranchSnapshotStaysPut(t *testing.T) {
 		t.Fatalf("count: %#v", listBody["count"])
 	}
 	item := listBody["items"].([]any)[0].(map[string]any)
-	if item["creatorUserId"] != "member-1" || item["snapshot"] != true {
+	if item["branchId"] != "member-1" || item["creatorUserId"] != "member-1" || item["snapshot"] != true {
 		t.Fatalf("card: %#v", item)
 	}
 	if strings.Contains(item["creatorLabel"].(string), "@") {

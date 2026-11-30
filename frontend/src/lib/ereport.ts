@@ -240,6 +240,7 @@ export function fetchSharedReport(orgId: string, reportId: string) {
 }
 
 export type EreportBranchCard = {
+  branchId?: string;
   creatorUserId: string;
   creatorLabel?: string;
   createdAt?: string;
