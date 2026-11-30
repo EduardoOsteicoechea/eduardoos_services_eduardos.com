@@ -117,6 +117,20 @@ python .ereport/ereport_client.py request GET /api/v1/ereport/orgs/$ORG/reports/
 python .ereport/ereport_client.py request POST /api/v1/ereport/orgs/$ORG/reports/$REPORT --file .ereport/body.json
 ```
 
+### Branch snapshot
+
+A branch is a frozen copy of the main report. Later edits on main do not enter it. This is not version control: the connector does not merge, refresh, or write the snapshot.
+
+```bash
+python .ereport/ereport_client.py branches
+python .ereport/ereport_client.py branch snapshot
+python .ereport/ereport_client.py branch use USER_ID
+python .ereport/ereport_client.py get
+python .ereport/ereport_client.py branch clear
+```
+
+`branch use` writes `EDUARDOOS_BRANCH_USER`. While it is set, `get` and a GET of the connected report path download that snapshot. `put` still writes the main report and leaves the snapshot unchanged. Only the branch creator can edit that snapshot, from the signed-in editor.
+
 ### Mode D (local execution log — consent first)
 
 ```bash
