@@ -690,7 +690,7 @@ const doc = {
       {
         id: "vzla",
         title: "MPPE, propuestas de contenidos de 3.er grado",
-        href: "/eoschool/requirements/national",
+        href: "https://www.mppe.gob.ve/periodo-escolar-2025-2026/",
         note: "Aprendizajes ya cargados en este sitio. La columna Venezuela los repite sin cambiar el texto.",
       },
       {
