@@ -23,6 +23,12 @@ import Layout from "../../layouts/Layout.astro";
       </span>
       Download
     </button>
+    <a class="dhs-action" data-installer-download hidden title="Descargar el instalador .msi" aria-label="Descargar instalador">
+      <span class="icon-btn" aria-hidden="true">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+      </span>
+      Descargar instalador
+    </a>
   </Fragment>
 
   <section class="session-grid ereport-invite" data-ereport-invite>
@@ -56,8 +62,10 @@ import Layout from "../../layouts/Layout.astro";
   import { clearAgentRoutePayload, getCsrf, setAgentRoutePayload } from "../../lib/api";
   import {
     claimInviteSession,
+    fetchInviteInstaller,
     fetchInvitePreview,
     fetchInviteReport,
+    inviteInstallerDownloadHref,
     inviteImageUploadPath,
     refreshCsrf,
     rememberedCsrf,
@@ -210,6 +218,26 @@ import Layout from "../../layouts/Layout.astro";
       }
     };
 
+    const showInviteInstaller = async (reportId: string) => {
+      const link = document.querySelector("[data-installer-download]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (!reportId) {
+        link.hidden = true;
+        link.removeAttribute("href");
+        return;
+      }
+      const res = await fetchInviteInstaller(reportId);
+      if (res.status === 200 && res.data.available && res.data.name) {
+        link.hidden = false;
+        link.href = inviteInstallerDownloadHref(reportId);
+        link.download = res.data.name;
+        link.title = `Descargar ${res.data.name}`;
+        return;
+      }
+      link.hidden = true;
+      link.removeAttribute("href");
+    };
+
     const openSharedReport = async () => {
       await refreshCsrf();
       const claimed = await claimInviteSession(inviteId, secret);
@@ -229,6 +257,7 @@ import Layout from "../../layouts/Layout.astro";
         canEdit,
         reportId,
       });
+      void showInviteInstaller(reportId);
     };
 
     const openTracker = async (reportId: string) => {
@@ -248,6 +277,7 @@ import Layout from "../../layouts/Layout.astro";
         canEdit,
         reportId,
       });
+      void showInviteInstaller(reportId);
     };
 
     const paintReports = (reports: ReportCard[]) => {

@@ -46,6 +46,7 @@ type config struct {
 	EreportMaxImageBytes      int64
 	EreportMaxImageEdge       int
 	EreportMaxPayloadBytes    int64
+	EreportMaxInstallerBytes  int64
 	EoprojectMaxVideoBytes    int64
 	EoprojectMaxDocumentBytes int64
 	CalvinParagraphsRoot      string
@@ -279,6 +280,7 @@ func loadConfig() config {
 		EreportMaxImageBytes:      envInt64("EREPORT_MAX_IMAGE_BYTES", defaultMaxImageBytes),
 		EreportMaxImageEdge:       int(envInt64("EREPORT_MAX_IMAGE_EDGE", int64(defaultMaxImageEdge))),
 		EreportMaxPayloadBytes:    envInt64("EREPORT_MAX_PAYLOAD_BYTES", defaultMaxPayloadBytes),
+		EreportMaxInstallerBytes:  envInt64("EREPORT_MAX_INSTALLER_BYTES", defaultMaxInstallerBytes),
 		EoprojectMaxVideoBytes:    envInt64("EOPROJECT_MAX_VIDEO_BYTES", defaultEoprojectMaxVideoBytes),
 		EoprojectMaxDocumentBytes: envInt64("EOPROJECT_MAX_DOCUMENT_BYTES", defaultEoprojectMaxDocBytes),
 		CalvinParagraphsRoot:      calvinRoot,

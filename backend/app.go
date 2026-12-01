@@ -110,6 +110,9 @@ func newAppWithStore(cfg config, store DataStore) *App {
 	if cfg.EreportMaxPayloadBytes <= 0 {
 		cfg.EreportMaxPayloadBytes = defaultMaxPayloadBytes
 	}
+	if cfg.EreportMaxInstallerBytes <= 0 {
+		cfg.EreportMaxInstallerBytes = defaultMaxInstallerBytes
+	}
 	if cfg.EoprojectMaxVideoBytes <= 0 {
 		cfg.EoprojectMaxVideoBytes = defaultEoprojectMaxVideoBytes
 	}
@@ -301,6 +304,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/invites", a.ereportCreateReportInviteHandler)
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/images", a.ereportUploadImageHandler)
 	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/images/{imageId}", a.ereportGetImageHandler)
+	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/installer", a.ereportGetInstallerHandler)
+	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/installer", a.ereportPostInstallerHandler)
+	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/installer/file", a.ereportGetInstallerFileHandler)
 	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/history", a.ereportListHistoryHandler)
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/history", a.ereportCreateHistoryHandler)
 	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/history/{snapshotId}", a.ereportGetHistoryHandler)
@@ -316,6 +322,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/ereport/shared/orgs/{orgId}/reports/{reportId}", a.ereportPutSharedReportHandler)
 	mux.HandleFunc("POST /api/ereport/shared/orgs/{orgId}/reports/{reportId}/images", a.ereportSharedUploadImageHandler)
 	mux.HandleFunc("GET /api/ereport/shared/orgs/{orgId}/reports/{reportId}/images/{imageId}", a.ereportSharedGetImageHandler)
+	mux.HandleFunc("GET /api/ereport/shared/orgs/{orgId}/reports/{reportId}/installer", a.ereportSharedGetInstallerHandler)
+	mux.HandleFunc("GET /api/ereport/shared/orgs/{orgId}/reports/{reportId}/installer/file", a.ereportSharedGetInstallerFileHandler)
 	mux.HandleFunc("GET /api/ereport/shared/orgs/{orgId}/reports/{reportId}/branches", a.ereportListBranchesHandler)
 	mux.HandleFunc("POST /api/ereport/shared/orgs/{orgId}/reports/{reportId}/branches", a.ereportCreateBranchHandler)
 	mux.HandleFunc("GET /api/ereport/shared/orgs/{orgId}/reports/{reportId}/branches/{userId}", a.ereportGetBranchHandler)
@@ -334,6 +342,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/ereport/invite-session/reports/{reportId}", a.ereportInvitePutReportHandler)
 	mux.HandleFunc("POST /api/ereport/invite-session/reports/{reportId}/images", a.ereportInviteUploadImageHandler)
 	mux.HandleFunc("GET /api/ereport/invite-session/reports/{reportId}/images/{imageId}", a.ereportInviteGetImageHandler)
+	mux.HandleFunc("GET /api/ereport/invite-session/reports/{reportId}/installer", a.ereportInviteGetInstallerHandler)
+	mux.HandleFunc("GET /api/ereport/invite-session/reports/{reportId}/installer/file", a.ereportInviteGetInstallerFileHandler)
 
 	mux.HandleFunc("GET /api/apikeys", a.listAPIKeysHandler)
 	mux.HandleFunc("POST /api/apikeys", a.createAPIKeyHandler)

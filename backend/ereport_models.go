@@ -9,25 +9,26 @@ import (
 )
 
 const (
-	inviteScopeOrg          = "org"
-	inviteScopeReport       = "report"
-	maxHistorySnapshots     = 50
-	otpEreportInvite        = "ereport_invite"
-	productEreport          = "ereport"
-	productEreportConnector = "ereport-connector"
-	productScrib            = "scrib"
-	productEpam             = "epam"
-	productPamphlet         = productEpam // legacy alias constant; storage/catalog id is "epam"
-	productArticles         = "articles"
-	productHomescool        = "homescool"
-	productAPI              = "api"
-	apiKeyPrefix            = "eos_live_"
-	apiKeyRatePerMin        = 60
-	defaultMaxImageBytes    = 8 << 20
-	defaultMaxImageEdge     = 8192
-	defaultMaxPayloadBytes  = 8 << 20
-	maxImagesPerReport      = 80
-	inviteCookieTTL         = 30 * 24 * time.Hour
+	inviteScopeOrg           = "org"
+	inviteScopeReport        = "report"
+	maxHistorySnapshots      = 50
+	otpEreportInvite         = "ereport_invite"
+	productEreport           = "ereport"
+	productEreportConnector  = "ereport-connector"
+	productScrib             = "scrib"
+	productEpam              = "epam"
+	productPamphlet          = productEpam // legacy alias constant; storage/catalog id is "epam"
+	productArticles          = "articles"
+	productHomescool         = "homescool"
+	productAPI               = "api"
+	apiKeyPrefix             = "eos_live_"
+	apiKeyRatePerMin         = 60
+	defaultMaxImageBytes     = 8 << 20
+	defaultMaxImageEdge      = 8192
+	defaultMaxPayloadBytes   = 8 << 20
+	defaultMaxInstallerBytes = 512 << 20
+	maxImagesPerReport       = 80
+	inviteCookieTTL          = 30 * 24 * time.Hour
 )
 
 const (

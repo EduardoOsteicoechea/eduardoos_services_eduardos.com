@@ -463,6 +463,45 @@ export function inviteImageUploadPath(reportId: string): string {
   return `/api/ereport/invite-session/reports/${reportId}/images`;
 }
 
+/** One Windows installer per report. Matches the API cap (512 MiB). */
+export const EREPORT_INSTALLER_MAX_BYTES = 512 * 1024 * 1024;
+
+export type EreportInstallerInfo = {
+  available?: boolean;
+  name?: string;
+  size?: number;
+  uploadedAt?: string;
+};
+
+export function installerMetaPath(shared: boolean, orgId: string, reportId: string): string {
+  const root = shared ? `/ereport/shared/orgs/${orgId}/reports/${reportId}` : `/ereport/orgs/${orgId}/reports/${reportId}`;
+  return `${root}/installer`;
+}
+
+export function installerDownloadHref(shared: boolean, orgId: string, reportId: string): string {
+  return `/api${installerMetaPath(shared, orgId, reportId)}/file`;
+}
+
+export function fetchInstaller(shared: boolean, orgId: string, reportId: string) {
+  return apiRequest<EreportInstallerInfo>(installerMetaPath(shared, orgId, reportId));
+}
+
+export function uploadInstaller(orgId: string, reportId: string, file: File) {
+  return uploadFile<EreportInstallerInfo>(installerMetaPath(false, orgId, reportId), file, "file", undefined, 600_000);
+}
+
+export function inviteInstallerMetaPath(reportId: string): string {
+  return `/ereport/invite-session/reports/${reportId}/installer`;
+}
+
+export function inviteInstallerDownloadHref(reportId: string): string {
+  return `/api${inviteInstallerMetaPath(reportId)}/file`;
+}
+
+export function fetchInviteInstaller(reportId: string) {
+  return apiRequest<EreportInstallerInfo>(inviteInstallerMetaPath(reportId));
+}
+
 export function downloadEreportSnapshot(filename: string, payload: EreportPayload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);

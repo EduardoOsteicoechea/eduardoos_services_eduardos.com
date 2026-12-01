@@ -300,6 +300,8 @@ describe("eReport workspace chrome", () => {
     const history = workspaceSrc.indexOf('data-open-modal="history"');
     const compartir = workspaceSrc.indexOf('data-open-modal="share"');
     const ids = workspaceSrc.indexOf('data-open-modal="ids"');
+    const cargar = workspaceSrc.indexOf("data-installer-upload");
+    const descargarMsi = workspaceSrc.indexOf("data-installer-download");
     expect(sidebar).toBeGreaterThan(-1);
     expect(tablero).toBeGreaterThan(sidebar);
     expect(abrir).toBeGreaterThan(tablero);
@@ -308,6 +310,12 @@ describe("eReport workspace chrome", () => {
     expect(history).toBeGreaterThan(descargar);
     expect(compartir).toBeGreaterThan(history);
     expect(ids).toBeGreaterThan(compartir);
+    expect(cargar).toBeGreaterThan(ids);
+    expect(descargarMsi).toBeGreaterThan(cargar);
+    expect(workspaceSrc).toContain('viewerRole !== "admin"');
+    const inviteSrc = readFileSync(join(here, "../pages/ereport/invite.astro"), "utf8");
+    expect(inviteSrc).toContain("data-installer-download");
+    expect(inviteSrc).not.toContain("data-installer-upload");
     const css = readFileSync(join(here, "../styles/ereport-chrome.css"), "utf8");
     expect(css).toContain("--br: 0.215rem");
     expect(css).toContain("--bmh: 2.25rem");

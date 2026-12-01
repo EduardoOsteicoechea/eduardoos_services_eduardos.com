@@ -59,6 +59,19 @@ import Layout from "../../layouts/Layout.astro";
       </span>
       IDs
     </button>
+    <button class="dhs-action" type="button" data-installer-upload hidden title="Cargar un instalador .msi para quienes tienen acceso a este reporte" aria-label="Cargar instalador">
+      <span class="icon-btn" aria-hidden="true">
+        <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+      </span>
+      Cargar instalador
+    </button>
+    <input type="file" data-installer-file accept=".msi" hidden />
+    <a class="dhs-action" data-installer-download hidden title="Descargar el instalador .msi" aria-label="Descargar instalador">
+      <span class="icon-btn" aria-hidden="true">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+      </span>
+      Descargar instalador
+    </a>
   </Fragment>
 
   <section class="ereport-workspace" data-ereport-workspace>
@@ -226,13 +239,16 @@ import Layout from "../../layouts/Layout.astro";
     createReportHistory,
     createReportInvite,
     downloadEreportSnapshot,
+    EREPORT_INSTALLER_MAX_BYTES,
     fetchEreportOrgs,
     fetchEreportOrg,
+    fetchInstaller,
     fetchOrgReport,
     fetchReportBranch,
     fetchReportHistorySnapshot,
     fetchSharedReport,
     listReportBranches,
+    installerDownloadHref,
     listReportHistory,
     ownerImageUploadPath,
     refreshCsrf,
@@ -246,6 +262,7 @@ import Layout from "../../layouts/Layout.astro";
     createEreportSavePump,
     sharedImageUploadPath,
     updateEreportOrgs,
+    uploadInstaller,
     type EreportBranchCard,
     type EreportBranchSession,
     type EreportBranchView,
@@ -295,6 +312,7 @@ import Layout from "../../layouts/Layout.astro";
     const invited = new Set<string>();
     const disposers: Array<() => void> = [];
     let meId = "";
+    let viewerRole = "";
     let branchUserId = "";
     let branchCanEdit = false;
     let branchLabel = "";
@@ -896,6 +914,60 @@ import Layout from "../../layouts/Layout.astro";
           node.hidden = isShared;
         }
       });
+      syncInstallerChrome();
+    };
+
+    const syncInstallerChrome = () => {
+      const upload = document.querySelector("[data-installer-upload]");
+      if (upload instanceof HTMLElement) {
+        upload.hidden = saveTarget !== "cloud" || isShared || viewerRole !== "admin" || !orgId || !reportId;
+      }
+    };
+
+    const refreshInstaller = async () => {
+      syncInstallerChrome();
+      const link = document.querySelector("[data-installer-download]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (saveTarget !== "cloud" || !orgId || !reportId) {
+        link.hidden = true;
+        link.removeAttribute("href");
+        return;
+      }
+      const res = await fetchInstaller(isShared, orgId, reportId);
+      if (disposed) return;
+      if (res.status === 200 && res.data.available && res.data.name) {
+        link.hidden = false;
+        link.href = installerDownloadHref(isShared, orgId, reportId);
+        link.download = res.data.name;
+        link.title = `Descargar ${res.data.name}`;
+        return;
+      }
+      link.hidden = true;
+      link.removeAttribute("href");
+    };
+
+    const uploadInstallerFile = async (file: File) => {
+      if (!orgId || !reportId || isShared || viewerRole !== "admin") return;
+      if (!file.name.toLowerCase().endsWith(".msi")) {
+        setBanner(root, "El archivo tiene que ser un .msi.", "err");
+        reportFailure(copy, 400, { error: "invalid_request", message: "El archivo tiene que ser un .msi." }, "");
+        return;
+      }
+      if (file.size > EREPORT_INSTALLER_MAX_BYTES) {
+        setBanner(root, "Ese instalador es demasiado grande.", "err");
+        reportFailure(copy, 400, { error: "payload_too_large", message: "Ese instalador es demasiado grande." }, "");
+        return;
+      }
+      setBanner(root, "Cargando instalador…", "ok");
+      const res = await uploadInstaller(orgId, reportId, file);
+      if (disposed) return;
+      if (res.status >= 300 || !res.data.available) {
+        reportFailure(copy, res.status, res.data, "");
+        setBanner(root, res.data.message || "No se pudo cargar el instalador.", "err");
+        return;
+      }
+      setBanner(root, "Instalador listo para descargar.", "ok");
+      await refreshInstaller();
     };
 
     const paintHistoryList = async () => {
@@ -1012,6 +1084,7 @@ import Layout from "../../layouts/Layout.astro";
       setBanner(root, "Editing on the VPS filesystem.", "ok");
       attachHost(payload);
       syncBranchButton();
+      void refreshInstaller();
       closeModals();
     };
 
@@ -1025,6 +1098,7 @@ import Layout from "../../layouts/Layout.astro";
       setBanner(root, "Editing local .ereport (autosave to device).", "ok");
       attachHost(next);
       syncBranchButton();
+      void refreshInstaller();
       closeModals();
     };
 
@@ -1084,6 +1158,7 @@ import Layout from "../../layouts/Layout.astro";
         };
         attachHost(payload);
         setBanner(root, "Reloaded after Connector save.", "ok");
+        void refreshInstaller();
       })();
     };
     document.addEventListener("eos:ereport-report-mutated", onExternalReportMutate);
@@ -1125,6 +1200,7 @@ import Layout from "../../layouts/Layout.astro";
         reportName: String(res.data.payload.reportName || res.data.meta.tema || "").trim() || res.data.meta.tema,
       };
       meId = me.id || "";
+      viewerRole = String(me.role || "").trim().toLowerCase();
       fillIdsFields();
       syncBranchButton();
       if (requestedBranch) {
@@ -1135,16 +1211,32 @@ import Layout from "../../layouts/Layout.astro";
           setBanner(root, isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
           attachHost(payload);
         }
+        void refreshInstaller();
         return;
       }
       setBanner(root, isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
       attachHost(payload);
+      void refreshInstaller();
     });
+
+    const installerInput = document.querySelector("[data-installer-file]");
+    if (installerInput instanceof HTMLInputElement) {
+      installerInput.addEventListener("change", () => {
+        const file = installerInput.files?.[0];
+        installerInput.value = "";
+        if (file) void uploadInstallerFile(file);
+      });
+    }
 
     onDoc("click", (event) => {
       if (disposed) return;
       const node = event.target;
       if (!(node instanceof Element)) return;
+      if (node.closest("[data-installer-upload]")) {
+        const input = document.querySelector("[data-installer-file]");
+        if (input instanceof HTMLInputElement) input.click();
+        return;
+      }
       if (node.closest("[data-close-modal]")) {
         closeModals();
         return;
