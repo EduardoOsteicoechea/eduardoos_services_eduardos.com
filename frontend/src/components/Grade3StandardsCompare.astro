@@ -3,9 +3,9 @@ import {
   FIT_LABEL,
   GRADE3_STANDARDS_CROSSWALK,
   type Grade3CrosswalkRow,
-  type StandardCell,
 } from "../lib/eoschool-grade3-standards-crosswalk";
 import { GRADE3_PROGRAM_GAPS } from "../lib/eoschool-grade3-gaps";
+import { placesForRow, type PlaceView } from "../lib/eoschool-grade3-decision";
 import {
   STANDARDS_PROGRESS_THROUGH_DAY,
   foreignStars,
@@ -20,23 +20,27 @@ interface Props {
 const { mode = "compare" } = Astro.props;
 const gaps = mode === "gaps";
 const viewId = gaps ? "gaps" : "standards";
-const { areas } = gaps ? GRADE3_PROGRAM_GAPS : GRADE3_STANDARDS_CROSSWALK;
+const gapRows = new Map(GRADE3_PROGRAM_GAPS.areas.map((area) => [area.id, area.rows]));
+const areas = (gaps ? GRADE3_PROGRAM_GAPS.areas : GRADE3_STANDARDS_CROSSWALK.areas).map((area) => {
+  if (gaps) return { ...area, rows: area.rows.map((row) => ({ ...row, gap: true, learning: row.unitTitle })) };
+  const carencias = (gapRows.get(area.id) ?? []).map((row) => ({
+    ...row,
+    gap: true,
+    unitTitle: "Carencias",
+    learning: row.unitTitle,
+  }));
+  return { ...area, rows: [...area.rows.map((row) => ({ ...row, gap: false })), ...carencias] };
+});
 const covered = learningsCoveredThroughDay(STANDARDS_PROGRESS_THROUGH_DAY);
 const tones = ["a", "b", "c", "d"] as const;
 const starSlots = [0, 1, 2, 3, 4];
 
 type RatedRow = Grade3CrosswalkRow & {
   id: string;
+  gap: boolean;
   tone: (typeof tones)[number];
   covered: boolean;
-  vzlaStars: number;
-  usStars: number;
-  ukStars: number;
-  auStars: number;
-  bestVzla: boolean;
-  bestUs: boolean;
-  bestUk: boolean;
-  bestAu: boolean;
+  places: (PlaceView & { best: boolean })[];
 };
 
 type Group = { id: string; title: string; rows: RatedRow[] };
@@ -58,24 +62,26 @@ function groupsOf(areaId: string, rows: RatedRow[]): Group[] {
 
 const panels = areas.map((area) => {
   const rows: RatedRow[] = area.rows.map((row, index) => {
-    const vzlaStars = gaps ? 0 : venezuelaStars(row.us, row.uk, row.au);
-    const usStars = foreignStars(row.us);
-    const ukStars = foreignStars(row.uk);
-    const auStars = foreignStars(row.au);
-    const best = Math.max(vzlaStars, usStars, ukStars, auStars);
+    const gap = row.gap;
+    const scored = placesForRow(
+      row.learning,
+      row,
+      {
+        vzla: gap ? 0 : venezuelaStars(row.us, row.uk, row.au),
+        us: foreignStars(row.us),
+        uk: foreignStars(row.uk),
+        au: foreignStars(row.au),
+      },
+      gap,
+    );
+    const best = Math.max(...scored.map((place) => place.stars));
     return {
       ...row,
       id: "",
+      gap,
       tone: tones[index % tones.length],
-      covered: covered.has(row.learning),
-      vzlaStars,
-      usStars,
-      ukStars,
-      auStars,
-      bestVzla: !gaps && vzlaStars === best,
-      bestUs: usStars === best,
-      bestUk: ukStars === best,
-      bestAu: auStars === best,
+      covered: !gap && covered.has(row.learning),
+      places: scored.map((place) => ({ ...place, best: !place.empty && place.stars === best && best > 0 })),
     };
   });
   return { ...area, groups: groupsOf(area.id, rows) };
@@ -108,13 +114,7 @@ function pickCss() {
   return rules.join("");
 }
 
-const placesOf = (row: RatedRow) =>
-  [
-    { title: "Venezuela", stars: row.vzlaStars, best: row.bestVzla, text: row.learning, cell: null as StandardCell | null },
-    { title: "Estados Unidos", stars: row.usStars, best: row.bestUs, text: row.us.text, cell: row.us },
-    { title: "Inglaterra", stars: row.ukStars, best: row.bestUk, text: row.uk.text, cell: row.uk },
-    { title: "Australia", stars: row.auStars, best: row.bestAu, text: row.au.text, cell: row.au },
-  ] as const;
+const placesOf = (row: RatedRow) => row.places;
 ---
 
 <div class="standards-compare">
@@ -186,31 +186,33 @@ const placesOf = (row: RatedRow) =>
                         <div class="standards-row__cards">
                           {
                             placesOf(row).map((place) => (
-                              <article class:list={["product-dash__card", "standards-card", place.best && "standards-card--best"]}>
+                              <article class:list={["product-dash__card", "standards-card", place.empty && "standards-card--empty", place.best && "standards-card--best"]}>
                                 <p class="standards-card__place">{place.title}</p>
-                                {place.cell ? (
+                                {!place.empty && place.cell ? (
                                   <a class="standards-card__code" href={place.cell.href} rel="noopener noreferrer">{place.cell.code}</a>
                                 ) : null}
-                                <p class="standards-card__text">{place.text}</p>
-                                {place.cell ? (
+                                {!place.empty ? <p class="standards-card__text">{place.text}</p> : null}
+                                {!place.empty && place.cell ? (
                                   <span class:list={["standards-fit", `standards-fit--${place.cell.fit}`]}>{FIT_LABEL[place.cell.fit]}</span>
                                 ) : null}
-                                <p class="standards-stars" aria-label={starLabel(place.stars, place.best)}>
-                                  {starSlots.map((slot) => (
-                                    <span class:list={["material-symbols-outlined", "standards-star", slot < place.stars && "standards-star--on"]} aria-hidden="true">star</span>
-                                  ))}
-                                </p>
+                                {!place.empty ? (
+                                  <p class="standards-stars" aria-label={starLabel(place.stars, place.best)}>
+                                    {starSlots.map((slot) => (
+                                      <span class:list={["material-symbols-outlined", "standards-star", slot < place.stars && "standards-star--on"]} aria-hidden="true">star</span>
+                                    ))}
+                                  </p>
+                                ) : null}
                               </article>
                             ))
                           }
                         </div>
                         <p class="standards-row__mark">
-                          {!gaps && row.covered ? (
+                          {!row.gap && row.covered ? (
                             <span class="material-symbols-outlined" aria-hidden="true">check</span>
                           ) : null}
                           <span class="page-title-sr">
-                            {gaps
-                              ? "No está en el programa de Venezuela"
+                            {row.gap
+                              ? "No está en el programa de Venezuela. Homeschool Venezuela lo toma."
                               : row.covered
                                 ? `Visto hasta el día ${STANDARDS_PROGRESS_THROUGH_DAY}`
                                 : "Todavía no está en el plan"}
@@ -410,7 +412,7 @@ const placesOf = (row: RatedRow) =>
 
   .standards-row__cards {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: start;
     gap: var(--rail-gap);
     min-width: 0;
@@ -448,6 +450,11 @@ const placesOf = (row: RatedRow) =>
     border-color: var(--color-border);
     box-shadow: none;
     transform: none;
+  }
+
+  .standards-card--empty.product-dash__card,
+  .standards-card--empty.product-dash__card:hover {
+    background: transparent;
   }
 
   .standards-card--best.product-dash__card,
