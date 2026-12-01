@@ -25,8 +25,10 @@ type ereportInstallerMeta struct {
 }
 
 func installerDisplayName(raw string) (string, bool) {
-	base := filepath.Base(strings.TrimSpace(strings.ReplaceAll(raw, "\x00", "")))
-	if base == "." || base == ".." || base == string(filepath.Separator) {
+	raw = strings.ReplaceAll(raw, "\\", "/")
+	raw = strings.ReplaceAll(raw, "\x00", "")
+	base := filepath.Base(strings.TrimSpace(raw))
+	if base == "." || base == ".." || base == "/" || strings.Contains(base, "..") || strings.ContainsAny(base, `/\`) {
 		return "", false
 	}
 	if !strings.EqualFold(filepath.Ext(base), ".msi") {

@@ -43,6 +43,16 @@ func postInstaller(t *testing.T, app *App, email, path, filename string, payload
 	return rec
 }
 
+func TestInstallerDisplayNameStripsTraversal(t *testing.T) {
+	name, ok := installerDisplayName(`..\..\secret.msi`)
+	if !ok || name != "secret.msi" || strings.Contains(name, "..") {
+		t.Fatalf("display name: %q ok=%v", name, ok)
+	}
+	if _, ok := installerDisplayName("notes.txt"); ok {
+		t.Fatal("txt accepted")
+	}
+}
+
 func TestEreportInstallerAdminUploadAndAccess(t *testing.T) {
 	app := newTestApp(false)
 	created := app.doJSON(t, "admin@eduardoos.com", http.MethodPost, "/api/ereport/orgs", `{"name":"Inst","firstReportName":"Desk"}`)
