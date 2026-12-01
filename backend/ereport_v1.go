@@ -207,6 +207,9 @@ func (a *App) ereportV1PostReportHandler(w http.ResponseWriter, r *http.Request)
 		a.writeEreportNotFound(w, r, orgID, reportID, ereportMissingReason(err))
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, a.cfg.EreportMaxPayloadBytes)
 	var body struct {
 		ConfirmOverwrite bool           `json:"confirmOverwrite"`
@@ -294,8 +297,7 @@ func (a *App) ereportV1PostReportHandler(w http.ResponseWriter, r *http.Request)
 	}
 	meta.UpdatedAt = now
 	meta = displayMeta(user, meta)
-	if err := a.ereport.saveReport(user.ID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta)

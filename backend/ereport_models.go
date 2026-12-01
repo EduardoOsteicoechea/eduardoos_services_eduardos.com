@@ -62,6 +62,7 @@ type ereportMeta struct {
 	OwnerEmail         string   `json:"ownerEmail,omitempty"`
 	OwnerSafe          string   `json:"ownerSafe,omitempty"`
 	OwnerUsername      string   `json:"ownerUsername,omitempty"`
+	Locked             bool     `json:"locked,omitempty"`
 	CreatedAt          string   `json:"createdAt"`
 	UpdatedAt          string   `json:"updatedAt"`
 }

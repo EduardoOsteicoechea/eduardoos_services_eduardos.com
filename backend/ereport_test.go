@@ -70,6 +70,50 @@ func TestEreportCreateRequiresEntitlementAndAdminBypass(t *testing.T) {
 	}
 }
 
+func TestEreportLockBlocksContentWrites(t *testing.T) {
+	app := newTestApp(false)
+	created := app.doJSON(t, "admin@eduardoos.com", http.MethodPost, "/api/ereport/orgs", `{"name":"LockOrg","firstReportName":"Sheet"}`)
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create: %d %s", created.Code, created.Body.String())
+	}
+	body := decodeMap(t, created)
+	org := body["org"].(map[string]any)
+	report := body["report"].(map[string]any)
+	orgID := org["id"].(string)
+	reportID := report["id"].(string)
+	path := "/api/ereport/orgs/" + orgID + "/reports/" + reportID
+	locked := app.doJSON(t, "admin@eduardoos.com", http.MethodPatch, path+"/lock", `{"locked":true}`)
+	if locked.Code != http.StatusOK {
+		t.Fatalf("lock: %d %s", locked.Code, locked.Body.String())
+	}
+	if decodeMap(t, locked)["meta"].(map[string]any)["locked"] != true {
+		t.Fatal("expected locked meta")
+	}
+	put := app.doJSON(t, "admin@eduardoos.com", http.MethodPut, path, `{"tema":"Changed","payload":{"sections":[]}}`)
+	if put.Code != http.StatusForbidden {
+		t.Fatalf("locked put: %d %s", put.Code, put.Body.String())
+	}
+	if decodeMap(t, put)["error"] != "report_locked" {
+		t.Fatalf("locked error: %s", put.Body.String())
+	}
+	got := app.doJSON(t, "admin@eduardoos.com", http.MethodGet, path, "")
+	if got.Code != http.StatusOK {
+		t.Fatalf("get: %d %s", got.Code, got.Body.String())
+	}
+	meta := decodeMap(t, got)["meta"].(map[string]any)
+	if meta["tema"] != "Sheet" || meta["locked"] != true {
+		t.Fatalf("lock changed the report: %#v", meta)
+	}
+	unlocked := app.doJSON(t, "admin@eduardoos.com", http.MethodPatch, path+"/lock", `{"locked":false}`)
+	if unlocked.Code != http.StatusOK {
+		t.Fatalf("unlock: %d %s", unlocked.Code, unlocked.Body.String())
+	}
+	put = app.doJSON(t, "admin@eduardoos.com", http.MethodPut, path, `{"tema":"Changed"}`)
+	if put.Code != http.StatusOK {
+		t.Fatalf("unlocked put: %d %s", put.Code, put.Body.String())
+	}
+}
+
 func TestEreportWebsiteRegistrationPurpose(t *testing.T) {
 	app := newTestApp(false)
 	if err := app.grantEntitlement("member-1", productEreport); err != nil {

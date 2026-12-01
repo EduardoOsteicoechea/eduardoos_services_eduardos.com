@@ -250,7 +250,7 @@ import Layout from "../../layouts/Layout.astro";
         return;
       }
       const reportId = String(claimed.data.meta?.id || claimed.data.invite?.reportId || "");
-      const canEdit = Boolean(claimed.data.canEdit ?? claimed.data.invite?.canEdit);
+      const canEdit = Boolean(claimed.data.canEdit ?? claimed.data.invite?.canEdit) && claimed.data.meta?.locked !== true;
       setStatus(canEdit ? "Shared report open (editable)." : "Shared report open (view only).", "ok");
       mountTracker(claimed.data.payload, {
         uploadUrl: canEdit && reportId ? inviteImageUploadPath(reportId) : "",
@@ -271,7 +271,7 @@ import Layout from "../../layouts/Layout.astro";
         });
         return;
       }
-      const canEdit = Boolean(res.data.canEdit);
+      const canEdit = Boolean(res.data.canEdit) && res.data.meta?.locked !== true;
       mountTracker(res.data.payload, {
         uploadUrl: canEdit ? inviteImageUploadPath(reportId) : "",
         canEdit,

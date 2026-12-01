@@ -18,6 +18,9 @@ func (a *App) ereportUploadImageHandler(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	a.saveEreportImage(w, r, user.ID, meta.OrgID, meta.ID, "")
 }
 
@@ -30,8 +33,12 @@ func (a *App) ereportV1UploadImageHandler(w http.ResponseWriter, r *http.Request
 	}
 	orgID := r.PathValue("orgId")
 	reportID := r.PathValue("reportId")
-	if _, _, err := a.ereport.loadReport(user.ID, orgID, reportID); err != nil {
+	meta, _, err := a.ereport.loadReport(user.ID, orgID, reportID)
+	if err != nil {
 		a.writeEreportNotFound(w, r, orgID, reportID, ereportMissingReason(err))
+		return
+	}
+	if a.rejectIfReportLocked(w, r, meta) {
 		return
 	}
 	prefix := "/api/v1/ereport/orgs/" + orgID + "/reports/" + reportID + "/images/"
@@ -71,8 +78,10 @@ func (a *App) ereportInviteUploadImageHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	if _, _, err := a.ereport.loadReport(inv.OwnerUserID, inv.OrgID, reportID); err != nil {
+	if meta, _, err := a.ereport.loadReport(inv.OwnerUserID, inv.OrgID, reportID); err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	} else if a.rejectIfReportLocked(w, r, meta) {
 		return
 	}
 	a.saveEreportImage(w, r, inv.OwnerUserID, inv.OrgID, reportID, "/api/ereport/invite-session/reports/"+reportID+"/images/")

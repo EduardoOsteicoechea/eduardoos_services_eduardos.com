@@ -480,6 +480,9 @@ func (a *App) ereportPutSharedReportHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	var body struct {
 		Tema    *string        `json:"tema"`
 		Payload map[string]any `json:"payload"`
@@ -506,8 +509,7 @@ func (a *App) ereportPutSharedReportHandler(w http.ResponseWriter, r *http.Reque
 	}
 	meta.UpdatedAt = nowRFC3339()
 	payload := canonicalizeEreportPayload(body.Payload, meta.OrgID, reportID)
-	if err := a.ereport.saveReport(share.OwnerUserID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(share.OwnerUserID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(share.OwnerUserID, meta)
@@ -535,6 +537,12 @@ func (a *App) ereportSharedUploadImageHandler(w http.ResponseWriter, r *http.Req
 	share, _, _, ok := a.findShareForMember(user.ID, orgID, reportID)
 	if !ok || !share.CanEdit {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	if meta, _, err := a.ereport.loadReport(share.OwnerUserID, orgID, reportID); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	} else if a.rejectIfReportLocked(w, r, meta) {
 		return
 	}
 	a.saveEreportImage(w, r, share.OwnerUserID, orgID, reportID, "/api/ereport/shared/orgs/"+orgID+"/reports/"+reportID+"/images/")

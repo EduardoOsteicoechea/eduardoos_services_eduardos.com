@@ -780,6 +780,9 @@ func (a *App) ereportInvitePutReportHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	var body struct {
 		Tema    *string        `json:"tema"`
 		Payload map[string]any `json:"payload"`
@@ -818,8 +821,7 @@ func (a *App) ereportInvitePutReportHandler(w http.ResponseWriter, r *http.Reque
 	meta.UpdatedAt = nowRFC3339()
 	// Persist owner URLs only — invite-session/shared display URLs break the owner view.
 	payload := canonicalizeEreportPayload(body.Payload, meta.OrgID, reportID)
-	if err := a.ereport.saveReport(inv.OwnerUserID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(inv.OwnerUserID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(inv.OwnerUserID, meta)

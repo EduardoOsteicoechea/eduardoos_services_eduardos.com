@@ -1066,9 +1066,12 @@ body:not(.theme-dark) .item-card.is-no_aplica {
   line-height: 1.2;
   white-space: nowrap;
 }
-body.is-readonly #app button[data-act]:not([data-act="item-tab"]),
+body.is-readonly #app button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]),
 body.is-readonly #meta-panel button[data-act] {
   display: none;
+}
+body.is-readonly #app button[data-act="toggle-check"] {
+  pointer-events: none;
 }
 .btn-status .material-icons,
 .btn-status .btn-ico {
@@ -2335,7 +2338,10 @@ function bindInplace(el, placeholder, onCommit) {
     const ph = view && view.querySelector(".ph");
     el._value = ph ? "" : (view ? view.textContent : "");
   }
-  const start = () => activateInplace(el, onCommit);
+  const start = () => {
+    if (permissions.readOnly) return;
+    activateInplace(el, onCommit);
+  };
   el.querySelector(".inplace-view").onclick = start;
   el.onkeydown = (e) => {
     if (e.target !== el) return;
@@ -2481,6 +2487,7 @@ function setItemTab(iid, tab) {
 }
 
 function addChecklistItem(sid, gid, iid) {
+  if (permissions.readOnly) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found) return;
@@ -2493,6 +2500,7 @@ function addChecklistItem(sid, gid, iid) {
 }
 
 function toggleChecklistItem(sid, gid, iid, cid) {
+  if (permissions.readOnly) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found || !Array.isArray(found.item.checklist)) return;
@@ -2506,6 +2514,7 @@ function toggleChecklistItem(sid, gid, iid, cid) {
 }
 
 function removeChecklistItem(sid, gid, iid, cid) {
+  if (permissions.readOnly) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found || !Array.isArray(found.item.checklist)) return;

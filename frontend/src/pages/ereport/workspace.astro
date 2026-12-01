@@ -225,6 +225,7 @@ import Layout from "../../layouts/Layout.astro";
           <p class="ereport-hub__error" data-ids-copy-status hidden></p>
           <div class="ereport-modal-actions">
             <button class="btn" type="button" data-copy-id="org">Copiar org</button>
+            <button class="btn" type="button" data-lock-report data-owner-only hidden>Bloquear</button>
             <button class="btn" type="button" data-copy-id="report">Copiar report</button>
             <button class="btn" type="button" data-copy-id="branch">Copiar branch</button>
             <button class="btn btn--primary" type="button" data-copy-id="both">Copiar todos</button>
@@ -263,6 +264,7 @@ import Layout from "../../layouts/Layout.astro";
     exactReportById,
     reportMatchesQuery,
     saveOrgReport,
+    setReportLocked,
     saveReportBranch,
     saveSharedReport,
     startBranchSession,
@@ -309,6 +311,7 @@ import Layout from "../../layouts/Layout.astro";
     let focusItemId = params.get("item")?.trim() || "";
     let isShared = params.get("shared") === "1";
     let canEditShared = true;
+    let reportLocked = false;
     /** Cloud = VPS report; local = File System Access .ereport (autosave only that side). */
     let saveTarget: "cloud" | "local" = "cloud";
     const iframe = root.querySelector("[data-tracker]");
@@ -491,13 +494,31 @@ import Layout from "../../layouts/Layout.astro";
       }
     };
 
+    const sheetReadOnly = () => reportLocked || (Boolean(branchUserId) && !branchCanEdit);
+
+    const syncLockButton = () => {
+      const btn = document.querySelector("[data-lock-report]");
+      if (!(btn instanceof HTMLButtonElement)) return;
+      const show = !isShared && saveTarget === "cloud" && Boolean(orgId && reportId);
+      btn.hidden = !show;
+      btn.textContent = reportLocked ? "Desbloquear" : "Bloquear";
+      btn.title = reportLocked
+        ? "Desbloquear el reporte para volver a editar"
+        : "Bloquear el reporte: se puede ver, no editar";
+      btn.setAttribute("aria-pressed", reportLocked ? "true" : "false");
+    };
+
     const trackerUploadUrl = () =>
-      orgId && reportId ? (isShared ? sharedImageUploadPath(orgId, reportId) : ownerImageUploadPath(orgId, reportId)) : "";
+      orgId && reportId && !sheetReadOnly()
+        ? isShared
+          ? sharedImageUploadPath(orgId, reportId)
+          : ownerImageUploadPath(orgId, reportId)
+        : "";
 
     const pushConfig = () => {
       if (disposed || !host) return;
       const uploadUrl = trackerUploadUrl();
-      const readOnly = Boolean(branchUserId) && !branchCanEdit;
+      const readOnly = sheetReadOnly();
       const canDelete = !readOnly && (branchUserId ? true : !isShared || canEditShared);
       void getCsrf(true).then((token) => {
         if (disposed || !host) return;
@@ -513,7 +534,7 @@ import Layout from "../../layouts/Layout.astro";
     };
 
     const persistCloud = async (next: EreportPayload, opts: { silent?: boolean } = {}) => {
-      if (disposed || !orgId || !reportId) return false;
+      if (disposed || !orgId || !reportId || reportLocked) return false;
       payload = next;
       publishAgentPayload(next);
       const nextTema = String(next.reportName || next.appTitle || tema || "Sin tema").trim() || tema;
@@ -596,13 +617,8 @@ import Layout from "../../layouts/Layout.astro";
       if (disposed || !(iframe instanceof HTMLIFrameElement)) return;
       if (saveTarget === "cloud" && (!orgId || !reportId)) return;
       publishAgentPayload(nextPayload);
-      const uploadUrl =
-        orgId && reportId
-          ? isShared
-            ? sharedImageUploadPath(orgId, reportId)
-            : ownerImageUploadPath(orgId, reportId)
-          : "";
-      const readOnly = Boolean(branchUserId) && !branchCanEdit;
+      const readOnly = sheetReadOnly();
+      const uploadUrl = readOnly ? "" : trackerUploadUrl();
       const canDelete = !readOnly && (branchUserId ? true : !isShared || canEditShared);
       host?.destroy();
       host = startTrackerHost(iframe, {
@@ -723,9 +739,11 @@ import Layout from "../../layouts/Layout.astro";
         return;
       }
       payload = res.data.payload;
+      reportLocked = res.data.meta?.locked === true;
       writeWorkspaceUrl();
       attachHost(payload);
-      setBanner(root, isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
+      syncLockButton();
+      setBanner(root, reportLocked ? "Reporte bloqueado. Se puede ver, no editar." : isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
     };
 
     const paintBranchList = async () => {
@@ -932,6 +950,7 @@ import Layout from "../../layouts/Layout.astro";
           node.hidden = isShared;
         }
       });
+      syncLockButton();
       syncInstallerChrome();
     };
 
@@ -1090,6 +1109,7 @@ import Layout from "../../layouts/Layout.astro";
       }
       ownerSafe = res.data.meta.ownerSafe || ownerSafe;
       tema = res.data.meta.tema;
+      reportLocked = res.data.meta.locked === true;
       payload = {
         ...res.data.payload,
         reportName: String(res.data.payload.reportName || res.data.meta.tema || "").trim() || res.data.meta.tema,
@@ -1099,8 +1119,9 @@ import Layout from "../../layouts/Layout.astro";
       if (href && window.location.pathname + window.location.search !== href) {
         replaceClientUrl(href);
       }
-      setBanner(root, "Editing on the VPS filesystem.", "ok");
+      setBanner(root, reportLocked ? "Reporte bloqueado. Se puede ver, no editar." : "Editing on the VPS filesystem.", "ok");
       attachHost(payload);
+      syncLockButton();
       syncBranchButton();
       void refreshInstaller();
       closeModals();
@@ -1110,9 +1131,11 @@ import Layout from "../../layouts/Layout.astro";
       /* Caller already bound the File System Access handle via openLocalEreportFile. */
       leaveBranch();
       saveTarget = "local";
+      reportLocked = false;
       payload = next;
       tema = String(next.reportName || next.appTitle || tema || "Sin tema").trim() || tema;
       fillIdsFields();
+      syncLockButton();
       setBanner(root, "Editing local .ereport (autosave to device).", "ok");
       attachHost(next);
       syncBranchButton();
@@ -1211,6 +1234,7 @@ import Layout from "../../layouts/Layout.astro";
       ownerSafe = res.data.meta.ownerSafe || ownerSafe;
       tema = res.data.meta.tema;
       canEditShared = res.data.canEdit !== false;
+      reportLocked = res.data.meta.locked === true;
       isShared = isShared || Boolean((res.data as { shared?: boolean }).shared);
       syncOwnerOnlyChrome();
       payload = {
@@ -1226,13 +1250,13 @@ import Layout from "../../layouts/Layout.astro";
           create: requestedBranch === "me" || requestedBranch === meId,
         });
         if (!opened) {
-          setBanner(root, isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
+          setBanner(root, reportLocked ? "Reporte bloqueado. Se puede ver, no editar." : isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
           attachHost(payload);
         }
         void refreshInstaller();
         return;
       }
-      setBanner(root, isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
+      setBanner(root, reportLocked ? "Reporte bloqueado. Se puede ver, no editar." : isShared ? "Editing shared report." : "Editing on the VPS filesystem.", "ok");
       attachHost(payload);
       void refreshInstaller();
     });
@@ -1530,6 +1554,28 @@ import Layout from "../../layouts/Layout.astro";
       if (disposed) return;
       const node = event.target;
       if (!(node instanceof Element)) return;
+      const lockBtn = node.closest("[data-lock-report]");
+      if (lockBtn instanceof HTMLElement) {
+        if (isShared || saveTarget !== "cloud" || !orgId || !reportId) return;
+        const res = await setReportLocked(orgId, reportId, !reportLocked);
+        const status =
+          document.querySelector("[data-ids-copy-status]") || root.querySelector("[data-ids-copy-status]");
+        if (res.status !== 200 || !res.data.meta) {
+          if (status instanceof HTMLElement) {
+            status.hidden = false;
+            status.textContent = res.data.message || "No se pudo cambiar el bloqueo.";
+          }
+          return;
+        }
+        reportLocked = res.data.meta.locked === true;
+        syncLockButton();
+        pushConfig();
+        if (status instanceof HTMLElement) {
+          status.hidden = false;
+          status.textContent = reportLocked ? "Reporte bloqueado." : "Reporte desbloqueado.";
+        }
+        return;
+      }
       const copyId = node.closest("[data-copy-id]");
       if (copyId instanceof HTMLElement && copyId.dataset.copyId) {
         const kind = copyId.dataset.copyId;

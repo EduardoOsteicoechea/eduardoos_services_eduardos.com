@@ -18,6 +18,7 @@ var (
 	errEreportPath      = errors.New("invalid path")
 	errEreportNotFound  = errors.New("not found")
 	errEreportTraversal = errors.New("path rejected")
+	errReportLocked     = errors.New("report locked")
 )
 
 var safeEreportID = regexp.MustCompile(`^[A-Za-z0-9._-]{4,64}$`)
@@ -596,6 +597,9 @@ func (fs *ereportFS) filterLoadableOrgReports(ownerUserID, orgID string, lib ere
 func (fs *ereportFS) saveReport(ownerUserID string, meta ereportMeta, payload map[string]any) error {
 	if meta.OwnerUserID != ownerUserID {
 		return errEreportPath
+	}
+	if existing, _, err := fs.loadReport(ownerUserID, meta.OrgID, meta.ID); err == nil && existing.Locked && meta.Locked {
+		return errReportLocked
 	}
 	metaPath, err := fs.reportMetaPath(ownerUserID, meta.OrgID, meta.ID)
 	if err != nil {

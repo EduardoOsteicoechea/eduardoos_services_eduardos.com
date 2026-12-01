@@ -63,6 +63,7 @@ export type EreportMeta = {
   ownerEmail?: string;
   ownerSafe?: string;
   ownerUsername?: string;
+  locked?: boolean;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -159,6 +160,14 @@ export function saveOrgReport(orgId: string, reportId: string, body: { tema?: st
   // Large payloads (images as data URLs) often exceed the default 12s API timeout.
   return putJSON<{ meta?: EreportMeta }>(`/ereport/orgs/${orgId}/reports/${reportId}`, body, {
     timeoutMs: EREPORT_API_TIMEOUT_MS,
+  });
+}
+
+export function setReportLocked(orgId: string, reportId: string, locked: boolean) {
+  return apiRequest<{ meta?: EreportMeta }>(`/ereport/orgs/${orgId}/reports/${reportId}/lock`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ locked }),
   });
 }
 

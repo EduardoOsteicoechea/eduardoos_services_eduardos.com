@@ -600,6 +600,9 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		a.writeEreportNotFound(w, r, orgID, reportID, ereportMissingReason(loadErr))
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta2) {
+		return
+	}
 	working := deepCloneMap(payload2)
 	node, mutErr := mutateCreateItem(sectionID, groupID)(working, itemBody)
 	if mutErr != nil {
@@ -621,8 +624,7 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		meta2.ReportDate = strings.TrimSpace(d)
 	}
 	meta2 = displayMeta(user, meta2)
-	if err := a.ereport.saveReport(user.ID, meta2, working); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta2, working)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta2)

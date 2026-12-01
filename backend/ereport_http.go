@@ -24,6 +24,26 @@ func (a *App) decodeEreportJSON(w http.ResponseWriter, r *http.Request, dest any
 	return true
 }
 
+func (a *App) rejectIfReportLocked(w http.ResponseWriter, r *http.Request, meta ereportMeta) bool {
+	if !meta.Locked {
+		return false
+	}
+	a.writeSafeError(w, r, http.StatusForbidden, "report_locked")
+	return true
+}
+
+func (a *App) wroteSaveReportError(w http.ResponseWriter, r *http.Request, err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, errReportLocked) {
+		a.writeSafeError(w, r, http.StatusForbidden, "report_locked")
+		return true
+	}
+	a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	return true
+}
+
 func displayMeta(user *User, meta ereportMeta) ereportMeta {
 	if user != nil {
 		meta.OwnerEmail = user.Email
@@ -487,6 +507,9 @@ func (a *App) ereportPutReportHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	var body struct {
 		Tema    *string        `json:"tema"`
 		Payload map[string]any `json:"payload"`
@@ -513,12 +536,42 @@ func (a *App) ereportPutReportHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	meta.UpdatedAt = now
 	meta = displayMeta(user, meta)
-	if err := a.ereport.saveReport(user.ID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta)
 	writeJSON(w, http.StatusOK, map[string]any{"meta": meta, "payload": payload})
+}
+
+// PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/lock
+// Owner-only. Locked reports stay readable, including checklist state, and reject content writes.
+func (a *App) ereportLockReportHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireEreportOwnerWrite(w, r)
+	if user == nil {
+		return
+	}
+	meta, payload, ok := a.ownerLoadReport(w, r, user)
+	if !ok {
+		return
+	}
+	var body struct {
+		Locked bool `json:"locked"`
+	}
+	if !a.decodeEreportJSON(w, r, &body) {
+		return
+	}
+	if meta.Locked == body.Locked {
+		writeJSON(w, http.StatusOK, map[string]any{"meta": displayMeta(user, meta)})
+		return
+	}
+	meta.Locked = body.Locked
+	meta.UpdatedAt = nowRFC3339()
+	meta = displayMeta(user, meta)
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
+		return
+	}
+	a.auditEvent(r, "ereport_report_lock", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"meta": meta})
 }
 
 // PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/site-connector
@@ -534,6 +587,9 @@ func (a *App) ereportSiteConnectorHandler(w http.ResponseWriter, r *http.Request
 	}
 	meta, payload, ok := a.ownerLoadReport(w, r, user)
 	if !ok {
+		return
+	}
+	if a.rejectIfReportLocked(w, r, meta) {
 		return
 	}
 	var body struct {
@@ -575,8 +631,7 @@ func (a *App) ereportSiteConnectorHandler(w http.ResponseWriter, r *http.Request
 	}
 	meta.UpdatedAt = now
 	meta = displayMeta(user, meta)
-	if err := a.ereport.saveReport(user.ID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta)
@@ -707,6 +762,9 @@ func (a *App) ereportRestoreHistoryHandler(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	snap, err := a.ereport.loadSnapshot(user.ID, meta.OrgID, meta.ID, r.PathValue("snapshotId"))
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
@@ -728,8 +786,7 @@ func (a *App) ereportRestoreHistoryHandler(w http.ResponseWriter, r *http.Reques
 	}
 	meta.UpdatedAt = now
 	meta = displayMeta(user, meta)
-	if err := a.ereport.saveReport(user.ID, meta, payload); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta)

@@ -396,6 +396,9 @@ func (a *App) ereportMutateReportNodes(w http.ResponseWriter, r *http.Request, u
 		a.writeEreportNotFound(w, r, orgID, reportID, ereportMissingReason(err))
 		return
 	}
+	if a.rejectIfReportLocked(w, r, meta) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, a.cfg.EreportMaxPayloadBytes)
 	var body map[string]any
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -448,8 +451,7 @@ func (a *App) ereportMutateReportNodes(w http.ResponseWriter, r *http.Request, u
 		meta.ReportDate = strings.TrimSpace(d)
 	}
 	meta = displayMeta(user, meta)
-	if err := a.ereport.saveReport(user.ID, meta, working); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, working)) {
 		return
 	}
 	a.touchLibrary(user.ID, meta)

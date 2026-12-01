@@ -305,6 +305,7 @@ describe("tracker checklist status", () => {
                       id: "item-1",
                       nombre: "N",
                       incidencia: "editada",
+                      checklist: [{ id: "c1", label: "Se ve el botón", checked: false }],
                       sessionMarks: [{ sessionId: "sess-1", at: "t" }],
                     },
                   ],
@@ -349,6 +350,11 @@ describe("tracker checklist status", () => {
     );
     await tick(40);
     expect(w.document.body.classList.contains("is-readonly")).toBe(true);
+    const toggle = w.document.querySelector('[data-act="toggle-check"]') as HTMLElement | null;
+    expect(toggle).toBeTruthy();
+    expect(w.getComputedStyle(toggle as HTMLElement).display).not.toBe("none");
+    toggle?.click();
+    expect(toggle?.classList.contains("is-checked")).toBe(false);
     const orgName = w.document.getElementById("org-name") as HTMLInputElement;
     expect(orgName.disabled).toBe(true);
     expect(search.disabled).toBe(false);
