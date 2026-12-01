@@ -98,6 +98,7 @@ describe("vendored tracker assets", () => {
     expect(tracker).toContain('id="issue-search"');
     expect(tracker).toContain('id="issue-date-filter"');
     expect(tracker).toContain("function itemMatchesDateFilter(");
+    expect(tracker).toContain("function stampIssueEdited(");
     expect(tracker).toContain('value="today"');
     expect(tracker).toContain('value="yesterday"');
     expect(tracker).toContain('value="week"');

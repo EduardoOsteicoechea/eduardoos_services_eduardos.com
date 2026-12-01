@@ -417,6 +417,52 @@ describe("tracker date filter", () => {
     await choose("");
     expect(ids().sort()).toEqual(["ayer", "hoy", "viejo"]);
   });
+
+  it("stamps today when an issue is edited so this week includes that edit", async () => {
+    const w = await boot();
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const todayPrefix = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    w.postMessage(
+      {
+        target: "ereport-tracker",
+        type: "load",
+        payload: {
+          sections: [
+            {
+              id: "sec-1",
+              title: "Sección",
+              groups: [
+                {
+                  id: "grp-1",
+                  title: "Grupo",
+                  items: [{ id: "viejo", nombre: "Viejo", fechaIncidencia: "2000-01-01T12:00" }],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      "*",
+    );
+    await tick(40);
+    const dateInput = () => w.document.querySelector(".fecha-incidencia") as HTMLInputElement;
+    dateInput().value = "1999-05-05T08:30";
+    dateInput().onchange?.(new w.Event("change"));
+    await tick(20);
+    expect(dateInput().value).toBe("1999-05-05T08:30");
+    click(w.document.querySelector(".inplace-nombre .inplace-view"));
+    const field = w.document.querySelector(".inplace-nombre input") as HTMLInputElement;
+    field.value = "Editado hoy";
+    field.dispatchEvent(new w.Event("blur"));
+    await tick(40);
+    expect(dateInput().value.startsWith(todayPrefix)).toBe(true);
+    const select = w.document.getElementById("issue-date-filter") as HTMLSelectElement;
+    select.value = "week";
+    select.dispatchEvent(new w.Event("change"));
+    await tick(30);
+    expect(all(w, ".item-card").map((el) => el.dataset.item)).toEqual(["viejo"]);
+  });
 });
 
 describe("tracker host commands", () => {

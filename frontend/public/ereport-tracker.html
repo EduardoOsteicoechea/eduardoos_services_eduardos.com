@@ -1921,6 +1921,21 @@ function issueDateFilterLabel() {
   return "";
 }
 
+function localNowDateTime() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function stampIssueEdited(item) {
+  if (!item) return;
+  item.fechaIncidencia = localNowDateTime();
+}
+
+function checklistStamp(list) {
+  return (list || []).map((c) => `${c.id}\0${c.label || ""}\0${c.checked ? "1" : "0"}`).join("\n");
+}
+
 function itemCalendarDate(item) {
   const raw = String(item?.fechaIncidencia || "").trim();
   const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -2316,6 +2331,12 @@ function collectFromDom() {
     const found = locateItem(sid, gid, iid);
     const item = found && found.item;
     if (!item) return;
+    const prevNombre = String(item.nombre || "");
+    const prevIncidencia = String(item.incidencia || "");
+    const prevSolucion = String(item.solucion || "");
+    const prevSevI = item.severidadIncidencia;
+    const prevSevS = item.severidadSolucion;
+    const prevChecks = checklistStamp(item.checklist);
     item.nombre = readInplace(card.querySelector(".inplace-nombre")).trim();
     item.incidencia = readInplace(card.querySelector(".inplace-incidencia"));
     item.fechaIncidencia = fromDateTimeLocalValue(card.querySelector(".fecha-incidencia")?.value);
@@ -2333,6 +2354,18 @@ function collectFromDom() {
       if (labelEl) entry.label = String(labelEl.value || "").trim() || "UX Test";
       entry.checked = row.querySelector(".checklist-toggle")?.classList.contains("is-checked") || false;
     });
+    const edited =
+      item.nombre !== prevNombre ||
+      item.incidencia !== prevIncidencia ||
+      item.solucion !== prevSolucion ||
+      item.severidadIncidencia !== prevSevI ||
+      item.severidadSolucion !== prevSevS ||
+      checklistStamp(item.checklist) !== prevChecks;
+    if (edited) {
+      stampIssueEdited(item);
+      const dateInput = card.querySelector(".fecha-incidencia");
+      if (dateInput) dateInput.value = toDateTimeLocalValue(item.fechaIncidencia);
+    }
     item.status = effectiveStatus(item);
   });
 }
@@ -2400,6 +2433,7 @@ function addChecklistItem(sid, gid, iid) {
   if (!found) return;
   if (!Array.isArray(found.item.checklist)) found.item.checklist = [];
   found.item.checklist.push({ id: uid("check"), label: "UX Test", checked: false });
+  stampIssueEdited(found.item);
   itemTabById.set(iid, "checklist");
   found.item.status = effectiveStatus(found.item);
   render();
@@ -2412,6 +2446,7 @@ function toggleChecklistItem(sid, gid, iid, cid) {
   const entry = found.item.checklist.find((c) => c.id === cid);
   if (!entry) return;
   entry.checked = !entry.checked;
+  stampIssueEdited(found.item);
   found.item.status = effectiveStatus(found.item);
   itemTabById.set(iid, "checklist");
   render();
@@ -2422,6 +2457,7 @@ function removeChecklistItem(sid, gid, iid, cid) {
   const found = locateItem(sid, gid, iid);
   if (!found || !Array.isArray(found.item.checklist)) return;
   found.item.checklist = found.item.checklist.filter((c) => c.id !== cid);
+  stampIssueEdited(found.item);
   found.item.status = effectiveStatus(found.item);
   itemTabById.set(iid, "checklist");
   render();
@@ -2438,6 +2474,7 @@ function setCriteriaStatus(sid, gid, iid, label, status) {
   if (!found) return;
   if (!found.item.criteriaStatus || typeof found.item.criteriaStatus !== "object") found.item.criteriaStatus = {};
   found.item.criteriaStatus[label] = found.item.criteriaStatus[label] === status ? "" : status;
+  stampIssueEdited(found.item);
   render();
 }
 
@@ -2879,6 +2916,7 @@ async function ingestImageFiles(sid, gid, iid, which, fileList) {
       dataUrl,
       pending: true
     });
+    stampIssueEdited(item);
     if (key === "imagesSolucion") item.images = item.imagesSolucion;
     render();
     const uploadFile = file.name ? file : new File([file], name, { type: file.type || "image/png" });
@@ -2935,6 +2973,7 @@ function removeImage(sid, gid, iid, which, idx) {
   if (removed && removed.id) clearPasteReadyTimer(removed.id);
   list.splice(idx, 1);
   if (key === "imagesSolucion") item.images = item.imagesSolucion;
+  stampIssueEdited(item);
   render();
 }
 
