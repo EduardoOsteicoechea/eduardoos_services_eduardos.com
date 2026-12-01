@@ -24,8 +24,8 @@ export type TrackerHostHandlers = {
   onState?: (payload: Record<string, unknown>) => void;
   /** Tracker asks the host to (re)send uploadUrl + CSRF when paste/upload runs without config. */
   onNeedConfig?: () => void;
-  /** Owner asked to lock or unlock the whole report from an issue row. */
-  onLockReport?: (locked: boolean) => void;
+  /** Owner asked to lock or unlock one issue. */
+  onLockItem?: (itemId: string, locked: boolean) => void;
 };
 
 export type TrackerHost = {
@@ -125,6 +125,7 @@ export function handleTrackerMessage(
     payload?: Record<string, unknown>;
     message?: string;
     locked?: boolean;
+    itemId?: string;
   } | null;
   if (!data || data.source !== "ereport-tracker") {
     return false;
@@ -153,8 +154,9 @@ export function handleTrackerMessage(
     handlers.onNeedConfig?.();
     return true;
   }
-  if (data.type === "lock-report") {
-    handlers.onLockReport?.(data.locked === true);
+  if (data.type === "lock-item") {
+    const itemId = String(data.itemId || "").trim();
+    if (itemId) handlers.onLockItem?.(itemId, data.locked === true);
     return true;
   }
   return false;

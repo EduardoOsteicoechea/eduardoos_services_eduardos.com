@@ -265,6 +265,7 @@ import Layout from "../../layouts/Layout.astro";
     exactReportById,
     reportMatchesQuery,
     saveOrgReport,
+    setItemLocked,
     setReportLocked,
     mergeReportBranch,
     saveReportBranch,
@@ -519,6 +520,22 @@ import Layout from "../../layouts/Layout.astro";
 
     const ownerCanLock = () => !isShared && saveTarget === "cloud" && Boolean(orgId && reportId);
 
+    const applyItemLock = async (itemId: string, locked: boolean) => {
+      if (!ownerCanLock() || !orgId || !reportId || !itemId) return;
+      const res = await setItemLocked(orgId, reportId, itemId, locked);
+      if (res.status !== 200) {
+        setBanner(root, res.data.message || "No se pudo cambiar el bloqueo de la incidencia.", "err");
+        return;
+      }
+      host?.post({
+        target: "ereport-tracker",
+        type: "item-lock",
+        itemId,
+        locked,
+      });
+      setBanner(root, locked ? "Incidencia bloqueada." : "Incidencia desbloqueada.", "ok");
+    };
+
     const applyReportLock = async (locked: boolean) => {
       if (!ownerCanLock() || !orgId || !reportId || locked === reportLocked) return;
       const res = await setReportLocked(orgId, reportId, locked);
@@ -665,8 +682,8 @@ import Layout from "../../layouts/Layout.astro";
           onNeedConfig: () => {
             pushConfig();
           },
-          onLockReport: (locked) => {
-            void applyReportLock(locked);
+          onLockItem: (itemId, locked) => {
+            void applyItemLock(itemId, locked);
           },
           onLoaded: () => {
             if (!focusItemId || !host) return;

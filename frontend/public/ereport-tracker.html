@@ -1066,11 +1066,23 @@ body:not(.theme-dark) .item-card.is-no_aplica {
   line-height: 1.2;
   white-space: nowrap;
 }
-body.is-readonly #app button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]):not([data-act="lock-report"]),
+body.is-readonly #app button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]),
 body.is-readonly #meta-panel button[data-act] {
   display: none;
 }
 body.is-readonly #app button[data-act="toggle-check"] {
+  pointer-events: none;
+}
+.item-card.is-item-locked .inplace-view,
+.item-card.is-item-locked input,
+.item-card.is-item-locked textarea,
+.item-card.is-item-locked select {
+  pointer-events: none;
+}
+.item-card.is-item-locked button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]):not([data-act="lock-item"]) {
+  display: none;
+}
+.item-card.is-item-locked button[data-act="toggle-check"] {
   pointer-events: none;
 }
 .btn-status .material-icons,
@@ -1510,7 +1522,7 @@ function paintSessionBadges() {
 function applyReadOnlyChrome() {
   document.body.classList.toggle("is-readonly", permissions.readOnly === true);
   document.querySelectorAll("#meta-panel input, #meta-panel textarea, #meta-panel select, #app input, #app textarea, #app select").forEach((el) => {
-    el.disabled = permissions.readOnly === true;
+    el.disabled = permissions.readOnly === true || !!el.closest(".item-card.is-item-locked");
   });
 }
 
@@ -2073,6 +2085,22 @@ function ensureSectionItems(sec) {
   return sec.items;
 }
 
+function findItemById(id) {
+  const want = String(id || "");
+  if (!want) return null;
+  for (const sec of state.sections || []) {
+    for (const it of sec.items || []) {
+      if (it && it.id === want) return it;
+    }
+    for (const grp of sec.groups || []) {
+      for (const it of grp.items || []) {
+        if (it && it.id === want) return it;
+      }
+    }
+  }
+  return null;
+}
+
 function locateItem(sid, gid, iid) {
   const sec = (state.sections || []).find(s => s.id === sid);
   if (!sec) return null;
@@ -2340,6 +2368,7 @@ function bindInplace(el, placeholder, onCommit) {
   }
   const start = () => {
     if (permissions.readOnly) return;
+    if (el.closest(".item-card.is-item-locked")) return;
     activateInplace(el, onCommit);
   };
   el.querySelector(".inplace-view").onclick = start;
@@ -2390,6 +2419,10 @@ function collectFromDom() {
     const found = locateItem(sid, gid, iid);
     const item = found && found.item;
     if (!item) return;
+    if (item.locked === true) {
+      item.status = effectiveStatus(item);
+      return;
+    }
     const prevNombre = String(item.nombre || "");
     const prevIncidencia = String(item.incidencia || "");
     const prevSolucion = String(item.solucion || "");
@@ -2488,6 +2521,7 @@ function setItemTab(iid, tab) {
 
 function addChecklistItem(sid, gid, iid) {
   if (permissions.readOnly) return;
+  if (locateItem(sid, gid, iid)?.item?.locked === true) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found) return;
@@ -2501,6 +2535,7 @@ function addChecklistItem(sid, gid, iid) {
 
 function toggleChecklistItem(sid, gid, iid, cid) {
   if (permissions.readOnly) return;
+  if (locateItem(sid, gid, iid)?.item?.locked === true) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found || !Array.isArray(found.item.checklist)) return;
@@ -2515,6 +2550,7 @@ function toggleChecklistItem(sid, gid, iid, cid) {
 
 function removeChecklistItem(sid, gid, iid, cid) {
   if (permissions.readOnly) return;
+  if (locateItem(sid, gid, iid)?.item?.locked === true) return;
   collectFromDom();
   const found = locateItem(sid, gid, iid);
   if (!found || !Array.isArray(found.item.checklist)) return;
@@ -3131,6 +3167,16 @@ function renderChecklist(item) {
   `;
 }
 
+function renderItemLock(item) {
+  if (item.locked === true && !permissions.canLock) {
+    return `<span class="ghost item-lock-mark" title="Incidencia bloqueada" aria-label="Incidencia bloqueada">${mi("lock")}</span>`;
+  }
+  if (!permissions.canLock) return "";
+  const locked = item.locked === true;
+  const title = locked ? "Desbloquear esta incidencia" : "Bloquear solo esta incidencia";
+  return `<button type="button" class="ghost" data-act="lock-item" title="${title}" aria-label="${title}" aria-pressed="${locked ? "true" : "false"}">${mi(locked ? "lock" : "lock_open")}</button>`;
+}
+
 function renderItem(sec, grp, item, itemIdx, itemCount) {
   const eff = effectiveStatus(item);
   const tone = statusToneClass(eff);
@@ -3140,13 +3186,13 @@ function renderItem(sec, grp, item, itemIdx, itemCount) {
   const idx = typeof itemIdx === "number" ? itemIdx : 0;
   const count = typeof itemCount === "number" ? itemCount : 1;
   return `
-  <div class="item-card${tone}${collapsed ? " is-collapsed" : ""}" id="item-${escapeAttr(item.id)}" data-section="${escapeAttr(sec.id)}" data-group="${escapeAttr(grp.id)}" data-item="${escapeAttr(item.id)}" data-tab="${tab}">
+  <div class="item-card${tone}${collapsed ? " is-collapsed" : ""}${item.locked === true ? " is-item-locked" : ""}" id="item-${escapeAttr(item.id)}" data-section="${escapeAttr(sec.id)}" data-group="${escapeAttr(grp.id)}" data-item="${escapeAttr(item.id)}" data-tab="${tab}">
     <div class="item-top">
       <button type="button" class="collapse-toggle" data-collapse="items" data-id="${escapeAttr(item.id)}" title="Colapsar/expandir incidencia" aria-expanded="${collapsed ? "false" : "true"}">${collapseChevron(collapsed)}</button>
       <span class="item-status-badge ${badgeClass}" title="${escapeAttr(statusBadgeTitle(eff))}" aria-label="${escapeAttr(statusBadgeTitle(eff))}">${mi(statusBadgeIcon(eff))}</span>
       ${renderSessionBadge(item)}
       ${renderInplace("input", "inplace-nombre", item.nombre || "", "Nombre corto de la incidencia")}
-      ${permissions.canLock ? `<button type="button" class="ghost" data-act="lock-report" title="${permissions.reportLocked ? "Desbloquear el reporte" : "Bloquear el reporte: se puede ver, no editar"}" aria-label="${permissions.reportLocked ? "Desbloquear el reporte" : "Bloquear el reporte"}" aria-pressed="${permissions.reportLocked ? "true" : "false"}">${mi(permissions.reportLocked ? "lock" : "lock_open")}</button>` : ""}
+      ${renderItemLock(item)}
       <button type="button" class="ghost" data-act="copy-id" title="Copiar ID de la incidencia" aria-label="Copiar ID de la incidencia">${mi("content_copy")}</button>
       ${renderMoveButtons("move-item", idx > 0, idx < count - 1, "Subir incidencia", "Bajar incidencia")}
       ${allowDelete() ? `<button type="button" class="danger" data-act="remove" title="Eliminar incidencia">${mi("delete")}</button>` : ""}
@@ -3652,14 +3698,17 @@ function render() {
         labelEl.onblur = () => updateStatus();
       }
     });
-    const lockBtn = card.querySelector('[data-act="lock-report"]');
+    const lockBtn = card.querySelector('[data-act="lock-item"]');
     if (lockBtn) lockBtn.onclick = (e) => {
       e.stopPropagation();
       if (!permissions.canLock) return;
+      const cur = locateItem(sid, gid, iid);
+      if (!cur) return;
       window.parent.postMessage({
         source: "ereport-tracker",
-        type: "lock-report",
-        locked: permissions.reportLocked !== true
+        type: "lock-item",
+        itemId: String(iid || ""),
+        locked: cur.item.locked !== true
       }, "*");
     };
     const copyIdBtn = card.querySelector('[data-act="copy-id"]');
@@ -3682,8 +3731,14 @@ function render() {
     if (removeBtn) removeBtn.onclick = () => removeItem(sid, gid, iid);
     const imgInc = card.querySelector(".img-incidencia");
     const imgSol = card.querySelector(".img-sol");
-    if (imgInc) imgInc.onchange = (e) => onImagesSelected(sid, gid, iid, "incidencia", e.target.files);
-    if (imgSol) imgSol.onchange = (e) => onImagesSelected(sid, gid, iid, "solucion", e.target.files);
+    if (imgInc) imgInc.onchange = (e) => {
+      if (card.classList.contains("is-item-locked")) return;
+      onImagesSelected(sid, gid, iid, "incidencia", e.target.files);
+    };
+    if (imgSol) imgSol.onchange = (e) => {
+      if (card.classList.contains("is-item-locked")) return;
+      onImagesSelected(sid, gid, iid, "solucion", e.target.files);
+    };
     card.querySelectorAll('[data-act="pick-img"]').forEach((btn) => {
       btn.onclick = () => {
         const which = btn.dataset.which === "solucion" ? "solucion" : "incidencia";
@@ -3700,6 +3755,11 @@ function render() {
       };
     });
     const item = locateItem(sid, gid, iid)?.item;
+    if (item && item.locked === true) {
+      card.querySelectorAll("input, textarea, select").forEach((el) => {
+        el.disabled = true;
+      });
+    }
     bindThumbSources(card, item);
     card.querySelectorAll(".thumb-q").forEach(img => {
       img.onclick = () => {
@@ -4821,6 +4881,16 @@ updateStatus();
         emit("error", { message: String(e && e.message ? e.message : e) });
       }
       suppressCloudSave = false;
+    }
+    if (d.type === "item-lock") {
+      var lockedItem = findItemById(String(d.itemId || ""));
+      if (lockedItem) {
+        if (d.locked === true) lockedItem.locked = true;
+        else delete lockedItem.locked;
+        suppressCloudSave = true;
+        try { render(); } catch (e) {}
+        suppressCloudSave = false;
+      }
     }
     if (d.type === "config") {
       imageUpload.url = String(d.uploadUrl || "");

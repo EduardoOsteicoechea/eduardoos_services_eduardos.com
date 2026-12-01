@@ -163,6 +163,17 @@ export function saveOrgReport(orgId: string, reportId: string, body: { tema?: st
   });
 }
 
+export function setItemLocked(orgId: string, reportId: string, itemId: string, locked: boolean) {
+  return apiRequest<{ payload?: EreportPayload }>(
+    `/ereport/orgs/${orgId}/reports/${reportId}/items/${encodeURIComponent(itemId)}/lock`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locked }),
+    },
+  );
+}
+
 export function setReportLocked(orgId: string, reportId: string, locked: boolean) {
   return apiRequest<{ meta?: EreportMeta }>(`/ereport/orgs/${orgId}/reports/${reportId}/lock`, {
     method: "PATCH",

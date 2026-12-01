@@ -114,6 +114,61 @@ func TestEreportLockBlocksContentWrites(t *testing.T) {
 	}
 }
 
+func TestEreportItemLockKeepsSiblingEditable(t *testing.T) {
+	app := newTestApp(false)
+	created := app.doJSON(t, "admin@eduardoos.com", http.MethodPost, "/api/ereport/orgs", `{"name":"LockOrg","firstReportName":"Sheet"}`)
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create: %d %s", created.Code, created.Body.String())
+	}
+	body := decodeMap(t, created)
+	orgID := body["org"].(map[string]any)["id"].(string)
+	reportID := body["report"].(map[string]any)["id"].(string)
+	path := "/api/ereport/orgs/" + orgID + "/reports/" + reportID
+	seed := `{"payload":{"sections":[{"id":"sec-1","title":"Fixes","groups":[{"id":"grp-1","title":"Datos","items":[{"id":"item-a","nombre":"PROYECTO","incidencia":"original-a","checklist":[{"id":"c1","label":"Se ve","checked":true}]},{"id":"item-b","nombre":"OTRA","incidencia":"original-b","checklist":[{"id":"c2","label":"Otra","checked":false}]}]}]}]}}`
+	if put := app.doJSON(t, "admin@eduardoos.com", http.MethodPut, path, seed); put.Code != http.StatusOK {
+		t.Fatalf("seed: %d %s", put.Code, put.Body.String())
+	}
+	locked := app.doJSON(t, "admin@eduardoos.com", http.MethodPatch, path+"/items/item-a/lock", `{"locked":true}`)
+	if locked.Code != http.StatusOK {
+		t.Fatalf("lock item: %d %s", locked.Code, locked.Body.String())
+	}
+	edited := `{"payload":{"sections":[{"id":"sec-1","title":"Fixes","groups":[{"id":"grp-1","title":"Datos","items":[{"id":"item-a","nombre":"PROYECTO","incidencia":"cambiada-a","checklist":[{"id":"c1","label":"Se ve","checked":false}]},{"id":"item-b","nombre":"OTRA","incidencia":"cambiada-b","checklist":[{"id":"c2","label":"Otra","checked":true}]}]}]}]}}`
+	if put := app.doJSON(t, "admin@eduardoos.com", http.MethodPut, path, edited); put.Code != http.StatusOK {
+		t.Fatalf("edit: %d %s", put.Code, put.Body.String())
+	}
+	got := app.doJSON(t, "admin@eduardoos.com", http.MethodGet, path, "")
+	if got.Code != http.StatusOK {
+		t.Fatalf("get: %d %s", got.Code, got.Body.String())
+	}
+	items := decodeMap(t, got)["payload"].(map[string]any)["sections"].([]any)[0].(map[string]any)["groups"].([]any)[0].(map[string]any)["items"].([]any)
+	byID := map[string]map[string]any{}
+	for _, raw := range items {
+		item := raw.(map[string]any)
+		byID[item["id"].(string)] = item
+	}
+	if byID["item-a"]["incidencia"] != "original-a" || byID["item-a"]["locked"] != true {
+		t.Fatalf("locked item changed: %#v", byID["item-a"])
+	}
+	if byID["item-b"]["incidencia"] != "cambiada-b" {
+		t.Fatalf("sibling was frozen: %#v", byID["item-b"])
+	}
+	unlocked := app.doJSON(t, "admin@eduardoos.com", http.MethodPatch, path+"/items/item-a/lock", `{"locked":false}`)
+	if unlocked.Code != http.StatusOK {
+		t.Fatalf("unlock item: %d %s", unlocked.Code, unlocked.Body.String())
+	}
+	if put := app.doJSON(t, "admin@eduardoos.com", http.MethodPut, path, edited); put.Code != http.StatusOK {
+		t.Fatalf("edit after unlock: %d %s", put.Code, put.Body.String())
+	}
+	got = app.doJSON(t, "admin@eduardoos.com", http.MethodGet, path, "")
+	items = decodeMap(t, got)["payload"].(map[string]any)["sections"].([]any)[0].(map[string]any)["groups"].([]any)[0].(map[string]any)["items"].([]any)
+	for _, raw := range items {
+		item := raw.(map[string]any)
+		if item["id"] == "item-a" && item["incidencia"] != "cambiada-a" {
+			t.Fatalf("unlocked item stayed frozen: %#v", item)
+		}
+	}
+}
+
 func TestEreportWebsiteRegistrationPurpose(t *testing.T) {
 	app := newTestApp(false)
 	if err := app.grantEntitlement("member-1", productEreport); err != nil {

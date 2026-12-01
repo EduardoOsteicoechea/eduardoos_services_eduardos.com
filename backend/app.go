@@ -302,6 +302,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/sections/{sectionId}/groups/{groupId}", a.ereportPatchGroupHandler)
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/sections/{sectionId}/groups/{groupId}/items", a.ereportPostItemHandler)
 	mux.HandleFunc("PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/sections/{sectionId}/groups/{groupId}/items/{itemId}", a.ereportPatchItemHandler)
+	mux.HandleFunc("PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/items/{itemId}/lock", a.ereportLockItemHandler)
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/invites", a.ereportCreateReportInviteHandler)
 	mux.HandleFunc("POST /api/ereport/orgs/{orgId}/reports/{reportId}/images", a.ereportUploadImageHandler)
 	mux.HandleFunc("GET /api/ereport/orgs/{orgId}/reports/{reportId}/images/{imageId}", a.ereportGetImageHandler)

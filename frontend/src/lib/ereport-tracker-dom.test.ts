@@ -361,9 +361,36 @@ describe("tracker checklist status", () => {
     expect(all(w, '[data-act="del-section"]').length).toBe(0);
   });
 
-  it("places the report lock immediately left of copy id when the owner can lock", async () => {
+  it("places a per-issue lock immediately left of copy id", async () => {
     const w = await boot();
-    expect(w.document.querySelector('[data-act="lock-report"]')).toBeNull();
+    w.postMessage(
+      {
+        target: "ereport-tracker",
+        type: "load",
+        payload: {
+          reportName: "Rama",
+          sections: [
+            {
+              id: "sec-1",
+              title: "Sec",
+              kind: "funcionalidades",
+              groups: [
+                {
+                  id: "grp-1",
+                  title: "Grupo",
+                  items: [
+                    { id: "item-a", nombre: "PROYECTO", incidencia: "una" },
+                    { id: "item-b", nombre: "OTRA", incidencia: "dos" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      "*",
+    );
+    await tick(40);
     w.postMessage(
       {
         target: "ereport-tracker",
@@ -378,22 +405,28 @@ describe("tracker checklist status", () => {
       "*",
     );
     await tick(40);
-    const top = w.document.querySelector(".item-top");
-    expect(top).toBeTruthy();
-    const buttons = [...(top as HTMLElement).querySelectorAll("button")];
-    const lock = (top as HTMLElement).querySelector('[data-act="lock-report"]');
-    const copy = (top as HTMLElement).querySelector('[data-act="copy-id"]');
-    expect(lock).toBeTruthy();
-    expect(copy).toBeTruthy();
-    expect(buttons.indexOf(lock as HTMLButtonElement)).toBe(buttons.indexOf(copy as HTMLButtonElement) - 1);
+    const cardA = w.document.querySelector('[data-item="item-a"]') as HTMLElement;
+    const cardB = w.document.querySelector('[data-item="item-b"]') as HTMLElement;
+    const lock = cardA.querySelector('[data-act="lock-item"]') as HTMLButtonElement;
+    const copy = cardA.querySelector('[data-act="copy-id"]') as HTMLButtonElement;
+    const buttons = [...cardA.querySelectorAll(".item-top button")];
+    expect(buttons.indexOf(lock)).toBe(buttons.indexOf(copy) - 1);
     const posted: unknown[] = [];
-    w.parent.postMessage = ((msg: unknown) => {
+    const origPost = w.parent.postMessage.bind(w.parent);
+    w.parent.postMessage = ((msg: unknown, origin?: string) => {
       posted.push(msg);
+      origPost(msg, origin);
     }) as typeof w.parent.postMessage;
-    (lock as HTMLButtonElement).click();
-    expect(posted).toEqual([
-      { source: "ereport-tracker", type: "lock-report", locked: true },
-    ]);
+    lock.click();
+    expect(posted).toEqual([{ source: "ereport-tracker", type: "lock-item", itemId: "item-a", locked: true }]);
+    w.postMessage({ target: "ereport-tracker", type: "item-lock", itemId: "item-a", locked: true }, "*");
+    await tick(40);
+    const lockedA = w.document.querySelector('[data-item="item-a"]') as HTMLElement;
+    const openB = w.document.querySelector('[data-item="item-b"]') as HTMLElement;
+    expect(lockedA.classList.contains("is-item-locked")).toBe(true);
+    expect(openB.classList.contains("is-item-locked")).toBe(false);
+    expect((lockedA.querySelector("input, textarea") as HTMLInputElement | null)?.disabled).toBe(true);
+    expect((openB.querySelector(".fecha-incidencia") as HTMLInputElement | null)?.disabled).toBe(false);
   });
 });
 

@@ -595,11 +595,25 @@ func (fs *ereportFS) filterLoadableOrgReports(ownerUserID, orgID string, lib ere
 }
 
 func (fs *ereportFS) saveReport(ownerUserID string, meta ereportMeta, payload map[string]any) error {
+	return fs.saveReportItemLock(ownerUserID, meta, payload, "")
+}
+
+// saveReportItemLock writes the report. A locked issue keeps the copy already
+// on disk, so a save of the rest of the report cannot edit, delete, or unlock
+// it. unlockItemID is the one issue the owner is unlocking; its text stays as
+// stored and only the lock flag is cleared.
+func (fs *ereportFS) saveReportItemLock(ownerUserID string, meta ereportMeta, payload map[string]any, unlockItemID string) error {
 	if meta.OwnerUserID != ownerUserID {
 		return errEreportPath
 	}
-	if existing, _, err := fs.loadReport(ownerUserID, meta.OrgID, meta.ID); err == nil && existing.Locked && meta.Locked {
-		return errReportLocked
+	var prevPayload map[string]any
+	if existing, existingPayload, err := fs.loadReport(ownerUserID, meta.OrgID, meta.ID); err == nil {
+		if existing.Locked && meta.Locked {
+			return errReportLocked
+		}
+		prevPayload = existingPayload
+	} else if !errors.Is(err, errEreportNotFound) {
+		return err
 	}
 	metaPath, err := fs.reportMetaPath(ownerUserID, meta.OrgID, meta.ID)
 	if err != nil {
@@ -612,11 +626,147 @@ func (fs *ereportFS) saveReport(ownerUserID string, meta ereportMeta, payload ma
 		return nil
 	}
 	healEreportChecklistLegacy(payload)
+	if prevPayload != nil {
+		preserveLockedItems(prevPayload, payload, strings.TrimSpace(unlockItemID))
+	}
 	payloadPath, err := fs.reportPayloadPath(ownerUserID, meta.OrgID, meta.ID)
 	if err != nil {
 		return err
 	}
 	return fs.writeJSON(payloadPath, payload)
+}
+
+type ereportItemSlot struct {
+	section map[string]any
+	group   map[string]any
+	item    map[string]any
+}
+
+func ereportItemLocked(item map[string]any) bool {
+	if item == nil {
+		return false
+	}
+	locked, _ := item["locked"].(bool)
+	return locked
+}
+
+func ereportItemSlots(payload map[string]any) []ereportItemSlot {
+	if payload == nil {
+		return nil
+	}
+	var out []ereportItemSlot
+	for _, sec := range asMapSlice(payload["sections"]) {
+		for _, it := range asMapSlice(sec["items"]) {
+			out = append(out, ereportItemSlot{section: sec, item: it})
+		}
+		for _, grp := range asMapSlice(sec["groups"]) {
+			for _, it := range asMapSlice(grp["items"]) {
+				out = append(out, ereportItemSlot{section: sec, group: grp, item: it})
+			}
+		}
+	}
+	return out
+}
+
+func ereportFindMapByID(v any, id string) map[string]any {
+	for _, m := range asMapSlice(v) {
+		if strings.TrimSpace(asString(m["id"])) == id {
+			return m
+		}
+	}
+	return nil
+}
+
+func ereportAppendMap(parent map[string]any, key string, item map[string]any) {
+	arr, _ := parent[key].([]any)
+	parent[key] = append(arr, item)
+}
+
+func ereportReplaceItem(parent map[string]any, id string, item map[string]any) bool {
+	arr, ok := parent["items"].([]any)
+	if !ok {
+		return false
+	}
+	for i, el := range arr {
+		m, ok := el.(map[string]any)
+		if !ok || strings.TrimSpace(asString(m["id"])) != id {
+			continue
+		}
+		arr[i] = item
+		parent["items"] = arr
+		return true
+	}
+	return false
+}
+
+// preserveLockedItems copies each locked issue from prev over next. unlockID
+// keeps that issue's stored text and clears its lock.
+func preserveLockedItems(prev, next map[string]any, unlockID string) {
+	if prev == nil || next == nil {
+		return
+	}
+	nextSlots := map[string]ereportItemSlot{}
+	for _, slot := range ereportItemSlots(next) {
+		id := strings.TrimSpace(asString(slot.item["id"]))
+		if id != "" {
+			nextSlots[id] = slot
+		}
+	}
+	for _, slot := range ereportItemSlots(prev) {
+		if slot.item == nil || !ereportItemLocked(slot.item) {
+			continue
+		}
+		id := strings.TrimSpace(asString(slot.item["id"]))
+		if id == "" {
+			continue
+		}
+		replacement := deepCloneMap(slot.item)
+		if id == unlockID {
+			delete(replacement, "locked")
+		}
+		if cur, ok := nextSlots[id]; ok && cur.item != nil {
+			parent := cur.group
+			if parent == nil {
+				parent = cur.section
+			}
+			if parent != nil && ereportReplaceItem(parent, id, replacement) {
+				continue
+			}
+		}
+		ereportReinsertLockedItem(next, slot, replacement)
+	}
+}
+
+func ereportReinsertLockedItem(next map[string]any, slot ereportItemSlot, item map[string]any) {
+	secID := strings.TrimSpace(asString(slot.section["id"]))
+	sec := ereportFindMapByID(next["sections"], secID)
+	if sec == nil {
+		sec = deepCloneMap(slot.section)
+		if slot.group != nil {
+			grp := deepCloneMap(slot.group)
+			grp["items"] = []any{item}
+			sec["groups"] = []any{grp}
+			sec["items"] = []any{}
+		} else {
+			sec["items"] = []any{item}
+			sec["groups"] = []any{}
+		}
+		ereportAppendMap(next, "sections", sec)
+		return
+	}
+	if slot.group != nil {
+		grpID := strings.TrimSpace(asString(slot.group["id"]))
+		grp := ereportFindMapByID(sec["groups"], grpID)
+		if grp == nil {
+			grp = deepCloneMap(slot.group)
+			grp["items"] = []any{item}
+			ereportAppendMap(sec, "groups", grp)
+			return
+		}
+		ereportAppendMap(grp, "items", item)
+		return
+	}
+	ereportAppendMap(sec, "items", item)
 }
 
 func (fs *ereportFS) deleteReport(ownerUserID, orgID, reportID string) error {

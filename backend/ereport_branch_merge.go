@@ -116,7 +116,7 @@ func takeBranchItems(brParent, destParent map[string]any, itemByID map[string]*b
 		}
 		seen[iid] = true
 		if place, ok := itemByID[iid]; ok && place != nil {
-			if jsonEqual(place.item, brItem) {
+			if ereportItemLocked(place.item) || jsonEqual(place.item, brItem) {
 				counts.Kept++
 				continue
 			}

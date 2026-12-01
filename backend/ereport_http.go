@@ -543,6 +543,58 @@ func (a *App) ereportPutReportHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"meta": meta, "payload": payload})
 }
 
+// PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/items/{itemId}/lock
+// Owner-only. Locks or unlocks one issue. Other issues stay editable.
+func (a *App) ereportLockItemHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireEreportOwnerWrite(w, r)
+	if user == nil {
+		return
+	}
+	meta, payload, ok := a.ownerLoadReport(w, r, user)
+	if !ok {
+		return
+	}
+	itemID := strings.TrimSpace(r.PathValue("itemId"))
+	if itemID == "" {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	var found bool
+	for _, slot := range ereportItemSlots(payload) {
+		if strings.TrimSpace(asString(slot.item["id"])) == itemID {
+			found = true
+			break
+		}
+	}
+	if !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	var body struct {
+		Locked bool `json:"locked"`
+	}
+	if !a.decodeEreportJSON(w, r, &body) {
+		return
+	}
+	meta.UpdatedAt = nowRFC3339()
+	meta = displayMeta(user, meta)
+	if body.Locked {
+		for _, slot := range ereportItemSlots(payload) {
+			if strings.TrimSpace(asString(slot.item["id"])) == itemID {
+				slot.item["locked"] = true
+				break
+			}
+		}
+		if a.wroteSaveReportError(w, r, a.ereport.saveReport(user.ID, meta, payload)) {
+			return
+		}
+	} else if a.wroteSaveReportError(w, r, a.ereport.saveReportItemLock(user.ID, meta, payload, itemID)) {
+		return
+	}
+	a.auditEvent(r, "ereport_item_lock", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"meta": meta, "payload": payload, "itemId": itemID, "locked": body.Locked})
+}
+
 // PATCH /api/ereport/orgs/{orgId}/reports/{reportId}/lock
 // Owner-only. Locked reports stay readable, including checklist state, and reject content writes.
 func (a *App) ereportLockReportHandler(w http.ResponseWriter, r *http.Request) {
