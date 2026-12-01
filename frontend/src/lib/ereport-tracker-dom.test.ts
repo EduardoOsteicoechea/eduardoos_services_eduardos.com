@@ -360,6 +360,41 @@ describe("tracker checklist status", () => {
     expect(search.disabled).toBe(false);
     expect(all(w, '[data-act="del-section"]').length).toBe(0);
   });
+
+  it("places the report lock immediately left of copy id when the owner can lock", async () => {
+    const w = await boot();
+    expect(w.document.querySelector('[data-act="lock-report"]')).toBeNull();
+    w.postMessage(
+      {
+        target: "ereport-tracker",
+        type: "config",
+        uploadUrl: "",
+        csrf: "",
+        canDelete: true,
+        readOnly: false,
+        canLock: true,
+        reportLocked: false,
+      },
+      "*",
+    );
+    await tick(40);
+    const top = w.document.querySelector(".item-top");
+    expect(top).toBeTruthy();
+    const buttons = [...(top as HTMLElement).querySelectorAll("button")];
+    const lock = (top as HTMLElement).querySelector('[data-act="lock-report"]');
+    const copy = (top as HTMLElement).querySelector('[data-act="copy-id"]');
+    expect(lock).toBeTruthy();
+    expect(copy).toBeTruthy();
+    expect(buttons.indexOf(lock as HTMLButtonElement)).toBe(buttons.indexOf(copy as HTMLButtonElement) - 1);
+    const posted: unknown[] = [];
+    w.parent.postMessage = ((msg: unknown) => {
+      posted.push(msg);
+    }) as typeof w.parent.postMessage;
+    (lock as HTMLButtonElement).click();
+    expect(posted).toEqual([
+      { source: "ereport-tracker", type: "lock-report", locked: true },
+    ]);
+  });
 });
 
 describe("tracker id search", () => {

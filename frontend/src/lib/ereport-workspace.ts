@@ -24,6 +24,8 @@ export type TrackerHostHandlers = {
   onState?: (payload: Record<string, unknown>) => void;
   /** Tracker asks the host to (re)send uploadUrl + CSRF when paste/upload runs without config. */
   onNeedConfig?: () => void;
+  /** Owner asked to lock or unlock the whole report from an issue row. */
+  onLockReport?: (locked: boolean) => void;
 };
 
 export type TrackerHost = {
@@ -74,7 +76,14 @@ export function siteIsDark(root: HTMLElement = document.documentElement): boolea
 export function trackerConfigMessage(
   uploadUrl: string,
   csrf: string,
-  opts?: { canDelete?: boolean; readOnly?: boolean; activeSessionId?: string; highlightSessionId?: string },
+  opts?: {
+    canDelete?: boolean;
+    readOnly?: boolean;
+    activeSessionId?: string;
+    highlightSessionId?: string;
+    canLock?: boolean;
+    reportLocked?: boolean;
+  },
 ): Record<string, unknown> {
   return {
     target: "ereport-tracker",
@@ -85,6 +94,8 @@ export function trackerConfigMessage(
     readOnly: opts?.readOnly === true,
     activeSessionId: opts?.activeSessionId || "",
     highlightSessionId: opts?.highlightSessionId || "",
+    canLock: opts?.canLock === true,
+    reportLocked: opts?.reportLocked === true,
   };
 }
 
@@ -108,7 +119,13 @@ export function handleTrackerMessage(
   if (!trackerOriginAllowed(ev.origin, locationOrigin)) {
     return false;
   }
-  const data = ev.data as { source?: string; type?: string; payload?: Record<string, unknown>; message?: string } | null;
+  const data = ev.data as {
+    source?: string;
+    type?: string;
+    payload?: Record<string, unknown>;
+    message?: string;
+    locked?: boolean;
+  } | null;
   if (!data || data.source !== "ereport-tracker") {
     return false;
   }
@@ -136,6 +153,10 @@ export function handleTrackerMessage(
     handlers.onNeedConfig?.();
     return true;
   }
+  if (data.type === "lock-report") {
+    handlers.onLockReport?.(data.locked === true);
+    return true;
+  }
   return false;
 }
 
@@ -153,6 +174,8 @@ export function startTrackerHost(
     readOnly?: boolean;
     activeSessionId?: string;
     highlightSessionId?: string;
+    canLock?: boolean;
+    reportLocked?: boolean;
   },
 ): TrackerHost {
   let timer = 0;
@@ -204,6 +227,8 @@ export function startTrackerHost(
             readOnly: opts.readOnly,
             activeSessionId: opts.activeSessionId,
             highlightSessionId: opts.highlightSessionId,
+            canLock: opts.canLock,
+            reportLocked: opts.reportLocked,
           }));
           if (opts.payload) {
             send(trackerLoadMessage(opts.payload));

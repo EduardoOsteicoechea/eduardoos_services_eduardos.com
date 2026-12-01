@@ -517,6 +517,21 @@ import Layout from "../../layouts/Layout.astro";
           : ownerImageUploadPath(orgId, reportId)
         : "";
 
+    const ownerCanLock = () => !isShared && saveTarget === "cloud" && Boolean(orgId && reportId);
+
+    const applyReportLock = async (locked: boolean) => {
+      if (!ownerCanLock() || !orgId || !reportId || locked === reportLocked) return;
+      const res = await setReportLocked(orgId, reportId, locked);
+      if (res.status !== 200 || !res.data.meta) {
+        setBanner(root, res.data.message || "No se pudo cambiar el bloqueo.", "err");
+        return;
+      }
+      reportLocked = res.data.meta.locked === true;
+      syncLockButton();
+      pushConfig();
+      setBanner(root, reportLocked ? "Reporte bloqueado. Se puede ver, no editar." : "Reporte desbloqueado.", "ok");
+    };
+
     const pushConfig = () => {
       if (disposed || !host) return;
       const uploadUrl = trackerUploadUrl();
@@ -530,6 +545,8 @@ import Layout from "../../layouts/Layout.astro";
             readOnly,
             activeSessionId,
             highlightSessionId,
+            canLock: ownerCanLock(),
+            reportLocked,
           }),
         );
       });
@@ -632,6 +649,8 @@ import Layout from "../../layouts/Layout.astro";
         readOnly,
         activeSessionId,
         highlightSessionId,
+        canLock: ownerCanLock(),
+        reportLocked,
         handlers: {
           onCloudSave: (next) => {
             if (branchUserId) {
@@ -645,6 +664,9 @@ import Layout from "../../layouts/Layout.astro";
           onError: (message) => setBanner(root, message, "err"),
           onNeedConfig: () => {
             pushConfig();
+          },
+          onLockReport: (locked) => {
+            void applyReportLock(locked);
           },
           onLoaded: () => {
             if (!focusItemId || !host) return;
@@ -1589,24 +1611,7 @@ import Layout from "../../layouts/Layout.astro";
       if (!(node instanceof Element)) return;
       const lockBtn = node.closest("[data-lock-report]");
       if (lockBtn instanceof HTMLElement) {
-        if (isShared || saveTarget !== "cloud" || !orgId || !reportId) return;
-        const res = await setReportLocked(orgId, reportId, !reportLocked);
-        const status =
-          document.querySelector("[data-ids-copy-status]") || root.querySelector("[data-ids-copy-status]");
-        if (res.status !== 200 || !res.data.meta) {
-          if (status instanceof HTMLElement) {
-            status.hidden = false;
-            status.textContent = res.data.message || "No se pudo cambiar el bloqueo.";
-          }
-          return;
-        }
-        reportLocked = res.data.meta.locked === true;
-        syncLockButton();
-        pushConfig();
-        if (status instanceof HTMLElement) {
-          status.hidden = false;
-          status.textContent = reportLocked ? "Reporte bloqueado." : "Reporte desbloqueado.";
-        }
+        void applyReportLock(!reportLocked);
         return;
       }
       const copyId = node.closest("[data-copy-id]");

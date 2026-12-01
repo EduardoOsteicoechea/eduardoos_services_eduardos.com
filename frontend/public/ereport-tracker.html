@@ -1066,7 +1066,7 @@ body:not(.theme-dark) .item-card.is-no_aplica {
   line-height: 1.2;
   white-space: nowrap;
 }
-body.is-readonly #app button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]),
+body.is-readonly #app button[data-act]:not([data-act="item-tab"]):not([data-act="toggle-check"]):not([data-act="copy-id"]):not([data-act="lock-report"]),
 body.is-readonly #meta-panel button[data-act] {
   display: none;
 }
@@ -1446,7 +1446,7 @@ const EMBEDDED_DATA = JSON.parse(document.getElementById("embedded-json").textCo
 let state = normalizeState(structuredClone(EMBEDDED_DATA));
 let modalCtx = { images: [], index: 0 };
 /** Invite guests set canDelete=false via host config; owners keep delete. Branch viewers set readOnly. */
-const permissions = { canDelete: true, readOnly: false, activeSessionId: "", highlightSessionId: "" };
+const permissions = { canDelete: true, readOnly: false, activeSessionId: "", highlightSessionId: "", canLock: false, reportLocked: false };
 const collapseState = {
   sections: new Set(),
   groups: new Set(),
@@ -3146,6 +3146,7 @@ function renderItem(sec, grp, item, itemIdx, itemCount) {
       <span class="item-status-badge ${badgeClass}" title="${escapeAttr(statusBadgeTitle(eff))}" aria-label="${escapeAttr(statusBadgeTitle(eff))}">${mi(statusBadgeIcon(eff))}</span>
       ${renderSessionBadge(item)}
       ${renderInplace("input", "inplace-nombre", item.nombre || "", "Nombre corto de la incidencia")}
+      ${permissions.canLock ? `<button type="button" class="ghost" data-act="lock-report" title="${permissions.reportLocked ? "Desbloquear el reporte" : "Bloquear el reporte: se puede ver, no editar"}" aria-label="${permissions.reportLocked ? "Desbloquear el reporte" : "Bloquear el reporte"}" aria-pressed="${permissions.reportLocked ? "true" : "false"}">${mi(permissions.reportLocked ? "lock" : "lock_open")}</button>` : ""}
       <button type="button" class="ghost" data-act="copy-id" title="Copiar ID de la incidencia" aria-label="Copiar ID de la incidencia">${mi("content_copy")}</button>
       ${renderMoveButtons("move-item", idx > 0, idx < count - 1, "Subir incidencia", "Bajar incidencia")}
       ${allowDelete() ? `<button type="button" class="danger" data-act="remove" title="Eliminar incidencia">${mi("delete")}</button>` : ""}
@@ -3651,6 +3652,16 @@ function render() {
         labelEl.onblur = () => updateStatus();
       }
     });
+    const lockBtn = card.querySelector('[data-act="lock-report"]');
+    if (lockBtn) lockBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (!permissions.canLock) return;
+      window.parent.postMessage({
+        source: "ereport-tracker",
+        type: "lock-report",
+        locked: permissions.reportLocked !== true
+      }, "*");
+    };
     const copyIdBtn = card.querySelector('[data-act="copy-id"]');
     if (copyIdBtn) copyIdBtn.onclick = (e) => {
       e.stopPropagation();
@@ -4818,14 +4829,20 @@ updateStatus();
       var nextReadOnly = d.readOnly === true;
       var nextActive = String(d.activeSessionId || "");
       var nextHighlight = String(d.highlightSessionId || "");
+      var nextCanLock = d.canLock === true;
+      var nextReportLocked = d.reportLocked === true;
       var changed = permissions.canDelete !== nextCanDelete
         || permissions.readOnly !== nextReadOnly
         || permissions.activeSessionId !== nextActive
-        || permissions.highlightSessionId !== nextHighlight;
+        || permissions.highlightSessionId !== nextHighlight
+        || permissions.canLock !== nextCanLock
+        || permissions.reportLocked !== nextReportLocked;
       permissions.canDelete = nextCanDelete;
       permissions.readOnly = nextReadOnly;
       permissions.activeSessionId = nextActive;
       permissions.highlightSessionId = nextHighlight;
+      permissions.canLock = nextCanLock;
+      permissions.reportLocked = nextReportLocked;
       if (changed) {
         suppressCloudSave = true;
         try { render(); } catch (e) {}

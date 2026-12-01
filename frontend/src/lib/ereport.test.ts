@@ -200,8 +200,10 @@ describe("tracker host bridge", () => {
       readOnly: false,
       activeSessionId: "",
       highlightSessionId: "",
+      canLock: false,
+      reportLocked: false,
     });
-    expect(trackerConfigMessage("/api/x", "c", { canDelete: false, readOnly: true, activeSessionId: "s1" })).toEqual({
+    expect(trackerConfigMessage("/api/x", "c", { canDelete: false, readOnly: true, activeSessionId: "s1", canLock: true, reportLocked: true })).toEqual({
       target: "ereport-tracker",
       type: "config",
       uploadUrl: "/api/x",
@@ -210,6 +212,8 @@ describe("tracker host bridge", () => {
       readOnly: true,
       activeSessionId: "s1",
       highlightSessionId: "",
+      canLock: true,
+      reportLocked: true,
     });
     expect(usesFilesystemImageRef({ id: "img-1", url: "/api/ereport/orgs/o/reports/r/images/img-1" })).toBe(true);
     expect(usesFilesystemImageRef({ dataUrl: "data:image/png;base64,aaa" })).toBe(false);
