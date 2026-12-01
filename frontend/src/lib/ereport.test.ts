@@ -428,6 +428,16 @@ describe("eReport workspace chrome", () => {
     expect(src).toContain("if (saveTarget !== \"cloud\" || disposed || branchUserId) return");
   });
 
+  it("merges the owner branch into main from the branches modal", () => {
+    const src = readFileSync(join(here, "../pages/ereport/workspace.astro"), "utf8");
+    const client = readFileSync(join(here, "ereport.ts"), "utf8");
+    expect(src).toContain("data-branch-merge data-owner-only");
+    expect(src).toContain("mergeReportBranch");
+    expect(src).toContain('node.hidden = isShared');
+    expect(client).toContain("/branches/merge");
+    expect(client).not.toContain("/shared/orgs/${orgId}/reports/${reportId}/branches/merge");
+  });
+
   it("cache-busts the tracker canvas from one shared constant", () => {
     expect(TRACKER_SRC).toMatch(/^\/ereport-tracker\.html\?v=\w+$/);
     expect(trackerIframeSrc()).toMatch(/^\/ereport-tracker\.html\?v=\w+&_=\d+$/);

@@ -169,10 +169,11 @@ import Layout from "../../layouts/Layout.astro";
     <div class="ereport-modal" data-modal="branches" hidden>
       <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ereport-branches-title">
         <h2 id="ereport-branches-title">Ramas</h2>
-        <p class="hint">Tu rama congela main la primera vez y solo vos la editás. Quien ya tiene acceso al reporte la ve en solo lectura. Main no recibe estos cambios.</p>
+        <p class="hint">Tu rama congela main la primera vez y solo vos la editás. Quien ya tiene acceso al reporte la ve en solo lectura. El creador puede fusionar su rama en main.</p>
         <div class="ereport-modal-actions">
           <button class="btn btn--primary" type="button" data-branch-own>Abrir mi rama</button>
           <button class="btn" type="button" data-branch-main>Volver a main</button>
+          <button class="btn" type="button" data-branch-merge data-owner-only>Fusionar mi rama en main</button>
           <button class="btn" type="button" data-branch-session-start hidden>Iniciar sesión</button>
           <button class="btn" type="button" data-branch-session-stop hidden>Detener sesión</button>
         </div>
@@ -265,6 +266,7 @@ import Layout from "../../layouts/Layout.astro";
     reportMatchesQuery,
     saveOrgReport,
     setReportLocked,
+    mergeReportBranch,
     saveReportBranch,
     saveSharedReport,
     startBranchSession,
@@ -1314,6 +1316,37 @@ import Layout from "../../layouts/Layout.astro";
       }
       if (node.closest("[data-branch-main]")) {
         void showMain().then(() => closeModals());
+        return;
+      }
+      if (node.closest("[data-branch-merge]")) {
+        if (isShared || saveTarget !== "cloud" || !orgId || !reportId) return;
+        if (!window.confirm("¿Fusionar tu rama en main? Lo que solo está en main se queda. Lo que cambió en tu rama lo reemplaza.")) return;
+        void (async () => {
+          if (branchUserId && branchCanEdit && host) {
+            const next = await host.collect(60000);
+            const saved = await persist(next as EreportPayload);
+            if (!saved) {
+              setBanner(root, "No se pudo guardar la rama antes de fusionar.", "err");
+              return;
+            }
+          }
+          const res = await mergeReportBranch(orgId, reportId);
+          if (res.status >= 300 || !res.data.payload) {
+            setBanner(root, res.data.message || "No se pudo fusionar la rama.", "err");
+            return;
+          }
+          const added = res.data.counts?.added ?? 0;
+          const replaced = res.data.counts?.replaced ?? 0;
+          leaveBranch();
+          payload = res.data.payload;
+          if (res.data.meta?.tema) tema = res.data.meta.tema;
+          reportLocked = res.data.meta?.locked === true;
+          writeWorkspaceUrl();
+          attachHost(payload);
+          syncLockButton();
+          closeModals();
+          setBanner(root, `Rama fusionada en main. Añadidos: ${added}. Reemplazados: ${replaced}.`, "ok");
+        })();
         return;
       }
       if (node.closest("[data-branch-session-start]")) {

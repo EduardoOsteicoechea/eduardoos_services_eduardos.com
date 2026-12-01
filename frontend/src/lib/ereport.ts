@@ -306,6 +306,18 @@ export function saveReportBranch(
   });
 }
 
+export type EreportBranchMergeResult = {
+  meta?: EreportMeta;
+  payload?: EreportPayload;
+  counts?: { kept?: number; added?: number; replaced?: number };
+};
+
+export function mergeReportBranch(orgId: string, reportId: string) {
+  return postJSON<EreportBranchMergeResult>(`/ereport/orgs/${orgId}/reports/${reportId}/branches/merge`, {}, {
+    timeoutMs: EREPORT_API_TIMEOUT_MS,
+  });
+}
+
 export function startBranchSession(shared: boolean, orgId: string, reportId: string, userId: string) {
   return postJSON<EreportBranchView>(`${reportBranchRoot(shared, orgId, reportId)}/${encodeURIComponent(userId)}/sessions`, {});
 }
