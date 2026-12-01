@@ -193,7 +193,8 @@ describe("vendored tracker assets", () => {
     expect(tracker).toContain("function renderMoveButtons(");
     expect(tracker).toContain('data-act="move-section"');
     expect(tracker).toContain('data-act="move-group"');
-    expect(tracker).toContain("padding: 1.25rem 0 1.25rem 1rem;");
+    expect(tracker).toContain("padding: 1.25rem 1rem 1.25rem 1rem;");
+    expect(tracker).toContain(".main-col { padding: 0.75rem 1rem 0.75rem 1rem; }");
     expect(tracker).toMatch(/\.issue-search-bar \{\s*display: flex;/);
     expect(tracker).toContain('data-act="copy-id"');
     expect(tracker).toContain('data-act="move-item"');
