@@ -102,13 +102,19 @@ import Layout from "../../layouts/Layout.astro";
         <p class="hint">Elige un reporte; los cambios siguientes se guardan solo en la nube.</p>
         <label class="ereport-search">
           Buscar reporte
-          <input
-            type="search"
-            data-open-cloud-search
-            placeholder="Escribe para filtrar…"
-            autocomplete="off"
-            spellcheck="false"
-          />
+          <span class="ereport-search__row">
+            <select data-open-cloud-search-by aria-label="Buscar reporte por">
+              <option value="name">Nombre</option>
+              <option value="id">Report ID</option>
+            </select>
+            <input
+              type="search"
+              data-open-cloud-search
+              placeholder="Escribe para filtrar…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </span>
         </label>
         <ul class="ereport-list" data-open-cloud-list></ul>
         <p class="ereport-hub__error" data-open-cloud-error hidden></p>
@@ -248,12 +254,14 @@ import Layout from "../../layouts/Layout.astro";
     fetchReportHistorySnapshot,
     fetchSharedReport,
     listReportBranches,
-    installerDownloadHref,
     listReportHistory,
+    installerDownloadHref,
     ownerImageUploadPath,
     refreshCsrf,
     rememberedCsrf,
     restoreReportHistory,
+    exactReportById,
+    reportMatchesQuery,
     saveOrgReport,
     saveReportBranch,
     saveSharedReport,
@@ -269,6 +277,7 @@ import Layout from "../../layouts/Layout.astro";
     type EreportHistoryCard,
     type EreportPayload,
     type RecentReportCard,
+    type ReportSearchBy,
   } from "../../lib/ereport";
   import {
     clearLocalEreportFile,
@@ -818,6 +827,7 @@ import Layout from "../../layouts/Layout.astro";
 
     let cloudReports: RecentReportCard[] = [];
     let cloudSearchQuery = "";
+    let cloudSearchBy: ReportSearchBy = "name";
 
     const compareReportsAlpha = (a: RecentReportCard, b: RecentReportCard) => {
       const aKey = `${a.tema || a.id || ""} · ${a.orgName || a.orgId || ""}`;
@@ -829,13 +839,9 @@ import Layout from "../../layouts/Layout.astro";
       const list = root.querySelector("[data-open-cloud-list]") || document.querySelector("[data-open-cloud-list]");
       if (!(list instanceof HTMLElement)) return;
       list.replaceChildren();
-      const q = cloudSearchQuery.trim().toLocaleLowerCase();
+      const q = cloudSearchQuery.trim();
       const filtered = [...cloudReports]
-        .filter((item) => {
-          if (!q) return true;
-          const hay = `${item.tema || ""} ${item.orgName || ""} ${item.orgId || ""} ${item.id || ""}`.toLocaleLowerCase();
-          return hay.includes(q);
-        })
+        .filter((item) => reportMatchesQuery(q, item, cloudSearchBy))
         .sort(compareReportsAlpha);
       if (!cloudReports.length) {
         const empty = document.createElement("li");
@@ -845,7 +851,7 @@ import Layout from "../../layouts/Layout.astro";
       }
       if (!filtered.length) {
         const empty = document.createElement("li");
-        empty.textContent = "Ningún reporte coincide con la búsqueda.";
+        empty.textContent = cloudSearchBy === "id" ? "Ningún reporte tiene ese ID." : "Ningún reporte coincide con la búsqueda.";
         list.append(empty);
         return;
       }
@@ -854,7 +860,11 @@ import Layout from "../../layouts/Layout.astro";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn";
-        btn.textContent = `${item.tema || "Sin tema"} · ${item.orgName || item.orgId}`;
+        const id = item.id || "";
+        btn.textContent =
+          cloudSearchBy === "id"
+            ? `${item.tema || "Sin tema"} · ${id} · ${item.orgName || item.orgId}`
+            : `${item.tema || "Sin tema"} · ${item.orgName || item.orgId}`;
         btn.dataset.openCloudOrg = item.orgId;
         btn.dataset.openCloudReport = item.id;
         li.append(btn);
@@ -874,6 +884,14 @@ import Layout from "../../layouts/Layout.astro";
       }
       if (search instanceof HTMLInputElement) {
         cloudSearchQuery = search.value;
+      }
+      const searchBy =
+        root.querySelector("[data-open-cloud-search-by]") || document.querySelector("[data-open-cloud-search-by]");
+      if (searchBy instanceof HTMLSelectElement) {
+        cloudSearchBy = searchBy.value === "id" ? "id" : "name";
+        if (search instanceof HTMLInputElement) {
+          search.placeholder = cloudSearchBy === "id" ? "Report ID" : "Escribe para filtrar…";
+        }
       }
       const listed = await fetchEreportOrgs();
       if (disposed) return;
@@ -1442,11 +1460,39 @@ import Layout from "../../layouts/Layout.astro";
       cloudSearchQuery = input.value;
       renderCloudList();
     };
+    const onCloudSearchBy = (event: Event) => {
+      const select = event.currentTarget;
+      if (!(select instanceof HTMLSelectElement)) return;
+      cloudSearchBy = select.value === "id" ? "id" : "name";
+      const input =
+        root.querySelector("[data-open-cloud-search]") || document.querySelector("[data-open-cloud-search]");
+      if (input instanceof HTMLInputElement) {
+        input.placeholder = cloudSearchBy === "id" ? "Report ID" : "Escribe para filtrar…";
+      }
+      renderCloudList();
+    };
+    const onCloudSearchKey = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || cloudSearchBy !== "id") return;
+      const input = event.currentTarget;
+      if (!(input instanceof HTMLInputElement)) return;
+      const hit = exactReportById(input.value, cloudReports);
+      if (!hit?.orgId || !hit.id) return;
+      event.preventDefault();
+      void loadCloudReport(hit.orgId, hit.id);
+    };
     const cloudSearchInput =
       root.querySelector("[data-open-cloud-search]") || document.querySelector("[data-open-cloud-search]");
+    const cloudSearchByEl =
+      root.querySelector("[data-open-cloud-search-by]") || document.querySelector("[data-open-cloud-search-by]");
     if (cloudSearchInput instanceof HTMLInputElement) {
       cloudSearchInput.addEventListener("input", onCloudSearch);
+      cloudSearchInput.addEventListener("keydown", onCloudSearchKey);
       disposers.push(() => cloudSearchInput.removeEventListener("input", onCloudSearch));
+      disposers.push(() => cloudSearchInput.removeEventListener("keydown", onCloudSearchKey));
+    }
+    if (cloudSearchByEl instanceof HTMLSelectElement) {
+      cloudSearchByEl.addEventListener("change", onCloudSearchBy);
+      disposers.push(() => cloudSearchByEl.removeEventListener("change", onCloudSearchBy));
     }
 
     root.querySelector("[data-local-fallback]")?.addEventListener("change", (event) => {

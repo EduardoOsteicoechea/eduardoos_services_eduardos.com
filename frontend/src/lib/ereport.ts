@@ -502,6 +502,31 @@ export function fetchInviteInstaller(reportId: string) {
   return apiRequest<EreportInstallerInfo>(inviteInstallerMetaPath(reportId));
 }
 
+export type ReportSearchBy = "name" | "id";
+
+export function reportSearchId(report: { id?: string; reportId?: string }): string {
+  return String(report.id || report.reportId || "").trim();
+}
+
+/** Name mode matches tema and org. ID mode matches only the report id. */
+export function reportMatchesQuery(
+  query: string,
+  report: { tema?: string; id?: string; reportId?: string; orgName?: string; orgId?: string },
+  by: ReportSearchBy = "name",
+): boolean {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return true;
+  if (by === "id") return reportSearchId(report).toLocaleLowerCase().includes(q);
+  const hay = `${report.tema || ""} ${report.orgName || ""} ${report.orgId || ""}`.toLocaleLowerCase();
+  return hay.includes(q);
+}
+
+export function exactReportById<T extends { id?: string; reportId?: string }>(query: string, reports: T[]): T | undefined {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return undefined;
+  return reports.find((report) => reportSearchId(report).toLocaleLowerCase() === q);
+}
+
 export function downloadEreportSnapshot(filename: string, payload: EreportPayload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);

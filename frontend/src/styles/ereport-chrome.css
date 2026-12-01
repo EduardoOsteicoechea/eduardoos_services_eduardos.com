@@ -283,7 +283,14 @@ html[data-page^="ereport"] .ereport-search {
   color: var(--site-muted-fg);
 }
 
-html[data-page^="ereport"] .ereport-search input {
+html[data-page^="ereport"] .ereport-search__row {
+  display: flex;
+  gap: var(--rail-gap);
+  align-items: stretch;
+}
+
+html[data-page^="ereport"] .ereport-search input,
+html[data-page^="ereport"] .ereport-search select {
   height: var(--control-height);
   padding: var(--control-padding-block) var(--control-padding-inline);
   border: var(--border-width) solid var(--site-input-border);
@@ -291,6 +298,15 @@ html[data-page^="ereport"] .ereport-search input {
   background: var(--site-input-bg);
   color: var(--site-body-fg);
   font-size: var(--font-size-md);
+}
+
+html[data-page^="ereport"] .ereport-search__row select {
+  flex: 0 0 auto;
+}
+
+html[data-page^="ereport"] .ereport-search__row input {
+  flex: 1;
+  min-width: 0;
 }
 
 html[data-page^="ereport"] .ereport-modal .ereport-search {

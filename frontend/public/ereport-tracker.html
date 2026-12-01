@@ -1315,7 +1315,7 @@ body.is-readonly #meta-panel button[data-act] {
       <div class="issue-search-bar__row">
         <label class="issue-search-bar__search" for="issue-search">
           Buscar incidencias
-          <input type="search" id="issue-search" placeholder="Escribe para aislar issues o subsecciones…" autocomplete="off" spellcheck="false" />
+          <input type="search" id="issue-search" placeholder="Nombre, texto o ID de la incidencia…" autocomplete="off" spellcheck="false" />
         </label>
         <div class="issue-search-bar__sort" role="group" aria-label="Orden de incidencias">
           <label class="issue-search-bar__sort-mode" for="issue-date-filter">
@@ -1899,8 +1899,52 @@ function textMatchesSearch(text, needle) {
   return String(text || "").toLocaleLowerCase().includes(needle);
 }
 
+function idKey(value) {
+  return String(value || "").trim().toLocaleLowerCase();
+}
+
+function sameId(a, b) {
+  return idKey(a) !== "" && idKey(a) === idKey(b);
+}
+
+/** Exact section, group, or issue id. Text search stays off while this hits. */
+function exactIdHit(needle) {
+  const n = idKey(needle);
+  if (!n || !state) return null;
+  for (const sec of state.sections || []) {
+    if (idKey(sec.id) === n) return { kind: "section", sectionId: sec.id };
+    for (const it of sec.items || []) {
+      if (idKey(it.id) === n) return { kind: "item", sectionId: sec.id, itemId: it.id };
+    }
+    for (const grp of sec.groups || []) {
+      if (idKey(grp.id) === n) return { kind: "group", sectionId: sec.id, groupId: grp.id };
+      for (const it of grp.items || []) {
+        if (idKey(it.id) === n) return { kind: "item", sectionId: sec.id, groupId: grp.id, itemId: it.id };
+      }
+    }
+  }
+  return null;
+}
+
+function sectionById(sectionId) {
+  return (state?.sections || []).find((sec) => sameId(sec.id, sectionId)) || null;
+}
+
 function itemMatchesSearch(item, needle) {
   if (!needle) return true;
+  const hit = exactIdHit(needle);
+  if (hit?.kind === "item") return sameId(item.id, hit.itemId);
+  if (hit?.kind === "group") {
+    const sec = sectionById(hit.sectionId);
+    const grp = (sec?.groups || []).find((g) => sameId(g.id, hit.groupId));
+    return !!(grp && (grp.items || []).some((it) => sameId(it.id, item.id)));
+  }
+  if (hit?.kind === "section") {
+    const sec = sectionById(hit.sectionId);
+    if (!sec) return false;
+    if ((sec.items || []).some((it) => sameId(it.id, item.id))) return true;
+    return (sec.groups || []).some((grp) => (grp.items || []).some((it) => sameId(it.id, item.id)));
+  }
   return (
     textMatchesSearch(item.nombre, needle) ||
     textMatchesSearch(item.incidencia, needle) ||
@@ -1973,6 +2017,13 @@ function itemPassesView(item, needle) {
 
 function groupMatchesSearch(grp, needle) {
   if (!needle) return true;
+  const hit = exactIdHit(needle);
+  if (hit?.kind === "group") return sameId(grp.id, hit.groupId);
+  if (hit?.kind === "item") return (grp.items || []).some((it) => sameId(it.id, hit.itemId));
+  if (hit?.kind === "section") {
+    const sec = sectionById(hit.sectionId);
+    return !!(sec && (sec.groups || []).some((g) => sameId(g.id, grp.id)));
+  }
   if (textMatchesSearch(grp.title, needle)) return true;
   return (grp.items || []).some((it) => itemMatchesSearch(it, needle));
 }
@@ -1984,6 +2035,8 @@ function groupVisible(grp, needle) {
 
 function sectionMatchesSearch(sec, needle) {
   if (!needle) return true;
+  const hit = exactIdHit(needle);
+  if (hit) return sameId(sec.id, hit.sectionId);
   if (textMatchesSearch(sec.title, needle)) return true;
   if ((sec.items || []).some((it) => itemMatchesSearch(it, needle))) return true;
   return (sec.groups || []).some((grp) => groupMatchesSearch(grp, needle));
@@ -3216,7 +3269,11 @@ function renderNavRail() {
         `),
         ...groups.flatMap((grp) =>
           (grp.items || [])
-            .filter((item) => dateOn ? itemPassesView(item, needle) : (!needle || textMatchesSearch(grp.title, needle) || itemMatchesSearch(item, needle)))
+            .filter((item) => {
+              if (exactIdHit(needle)) return itemPassesView(item, needle);
+              if (dateOn) return itemPassesView(item, needle);
+              return !needle || textMatchesSearch(grp.title, needle) || itemMatchesSearch(item, needle);
+            })
             .map((item) => `
           <button type="button" class="nav-dot ${navDotClass(effectiveStatus(item))}"
             data-target="item-${item.id}"
@@ -3521,7 +3578,7 @@ function render() {
       ${groups.map((grp, grpIdx) => {
         const grpForceExpand = searching;
         const grpCollapsed = grpForceExpand ? false : isCollapsed("groups", grp.id);
-        const grpTitleMatch = !dateOn && (!needle || textMatchesSearch(grp.title, needle));
+        const grpTitleMatch = !dateOn && !exactIdHit(needle) && (!needle || textMatchesSearch(grp.title, needle));
         const grpItems = (grp.items || []).filter((it) => grpTitleMatch || itemPassesView(it, needle));
         visibleIssues += grpItems.length;
         return `

@@ -15,9 +15,29 @@ import {
   workspaceHref,
 } from "./ereport-routes";
 import { bumpUiScale, handleTrackerMessage, SITE_TEXT_SCALE_STEPS, startTrackerHost, trackerConfigMessage, usesFilesystemImageRef } from "./ereport-workspace";
-import { createEreportSavePump, type EreportSaveResult } from "./ereport";
+import { createEreportSavePump, exactReportById, reportMatchesQuery, type EreportSaveResult } from "./ereport";
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+describe("report search", () => {
+  const reports = [
+    { id: "rep-alpha", tema: "Model QA", orgName: "Acme", orgId: "org-1" },
+    { id: "rep-beta", tema: "Site bugs", orgName: "Acme", orgId: "org-1" },
+  ];
+
+  it("filters by name without matching the report id", () => {
+    expect(reportMatchesQuery("model", reports[0], "name")).toBe(true);
+    expect(reportMatchesQuery("rep-alpha", reports[0], "name")).toBe(false);
+    expect(reportMatchesQuery("acme", reports[1], "name")).toBe(true);
+  });
+
+  it("filters by report id and finds the exact report", () => {
+    expect(reportMatchesQuery("rep-beta", reports[0], "id")).toBe(false);
+    expect(reportMatchesQuery("REP-BETA", reports[1], "id")).toBe(true);
+    expect(exactReportById("rep-beta", reports)?.tema).toBe("Site bugs");
+    expect(exactReportById("rep-", reports)).toBeUndefined();
+  });
+});
 
 describe("createEreportSavePump", () => {
   it("keeps only the newest payload and never lets an older PUT finish last", async () => {

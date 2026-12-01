@@ -184,7 +184,13 @@ import Layout from "../../layouts/Layout.astro";
             </form>
             <label class="ereport-search">
               Search reports
-              <input type="search" data-report-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+              <span class="ereport-search__row">
+                <select data-report-search-by aria-label="Search reports by">
+                  <option value="name">Name</option>
+                  <option value="id">Report ID</option>
+                </select>
+                <input type="search" data-report-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+              </span>
             </label>
             <ul class="ereport-list" data-report-list></ul>
           </div>
@@ -293,7 +299,13 @@ import Layout from "../../layouts/Layout.astro";
         <h2 class="product-dash__section-title">Recent reports</h2>
         <label class="ereport-search">
           Search reports
-          <input type="search" data-recent-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+          <span class="ereport-search__row">
+            <select data-recent-search-by aria-label="Search reports by">
+              <option value="name">Name</option>
+              <option value="id">Report ID</option>
+            </select>
+            <input type="search" data-recent-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+          </span>
         </label>
         <ul class="ereport-list" data-recent-list></ul>
       </div>
@@ -324,7 +336,13 @@ import Layout from "../../layouts/Layout.astro";
         <p class="hint">Open, add as website registration, edit connector defaults, snapshot history, or delete permanently. Multiple website registration reports are allowed.</p>
         <label class="ereport-search">
           Search reports
-          <input type="search" data-manage-reports-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+          <span class="ereport-search__row">
+            <select data-manage-reports-search-by aria-label="Search reports by">
+              <option value="name">Name</option>
+              <option value="id">Report ID</option>
+            </select>
+            <input type="search" data-manage-reports-search placeholder="Type to filter…" autocomplete="off" spellcheck="false" />
+          </span>
         </label>
         <ul class="ereport-list" data-manage-reports-list></ul>
         <dialog class="ereport-assign-dialog" data-assign-dialog>
@@ -394,10 +412,13 @@ import Layout from "../../layouts/Layout.astro";
     fetchEreportAccess,
     fetchEreportOrg,
     fetchEreportOrgs,
+    exactReportById,
     fetchOrgReport,
     fetchReportHistorySnapshot,
     fetchSharedReports,
     importOrgReport,
+    reportMatchesQuery,
+    reportSearchId,
     listReportHistory,
     patchReportSiteConnector,
     restoreReportHistory,
@@ -408,6 +429,7 @@ import Layout from "../../layouts/Layout.astro";
     type OrgCard,
     type RecentReportCard,
     type ReportCard,
+    type ReportSearchBy,
     type WebsiteRegistrationBinding,
   } from "../../lib/ereport";
   import { showErrorModal } from "../../lib/error-modal";
@@ -433,6 +455,9 @@ import Layout from "../../layouts/Layout.astro";
     let reportSearchQuery = "";
     let recentSearchQuery = "";
     let manageReportsSearchQuery = "";
+    let reportSearchBy: ReportSearchBy = "name";
+    let recentSearchBy: ReportSearchBy = "name";
+    let manageReportsSearchBy: ReportSearchBy = "name";
 
     const compareByTema = (a: { tema?: string; id?: string; reportId?: string }, b: { tema?: string; id?: string; reportId?: string }) => {
       const aKey = String(a.tema || a.id || a.reportId || "");
@@ -440,15 +465,12 @@ import Layout from "../../layouts/Layout.astro";
       return aKey.localeCompare(bKey, undefined, { sensitivity: "base" });
     };
 
-    const matchesReportQuery = (
-      query: string,
-      report: { tema?: string; id?: string; reportId?: string; orgName?: string; orgId?: string },
-    ) => {
-      const q = query.trim().toLocaleLowerCase();
-      if (!q) return true;
-      const hay = `${report.tema || ""} ${report.orgName || ""} ${report.orgId || ""} ${report.id || report.reportId || ""}`.toLocaleLowerCase();
-      return hay.includes(q);
-    };
+    const readSearchBy = (value: string): ReportSearchBy => (value === "id" ? "id" : "name");
+
+    const searchPlaceholder = (by: ReportSearchBy) => (by === "id" ? "Report ID" : "Type to filter…");
+
+    const noMatchText = (by: ReportSearchBy) =>
+      by === "id" ? "No report with that ID." : "No reports match this search.";
 
     const parseConnectorHosts = (raw: string): string[] =>
       raw
@@ -735,11 +757,11 @@ import Layout from "../../layouts/Layout.astro";
         list.append(empty);
         return;
       }
-      const filtered = [...recent].filter((report) => matchesReportQuery(recentSearchQuery, report)).sort(compareByTema);
+      const filtered = [...recent].filter((report) => reportMatchesQuery(recentSearchQuery, report, recentSearchBy)).sort(compareByTema);
       if (!filtered.length) {
         const empty = document.createElement("li");
         empty.className = "hint";
-        empty.textContent = "No reports match this search.";
+        empty.textContent = noMatchText(recentSearchBy);
         list.append(empty);
         return;
       }
@@ -750,6 +772,12 @@ import Layout from "../../layouts/Layout.astro";
         a.dataset.route = "";
         a.textContent = `${report.tema} · ${report.orgName || report.orgId}`;
         li.append(a);
+        if (recentSearchBy === "id") {
+          const idHint = document.createElement("span");
+          idHint.className = "hint";
+          idHint.textContent = reportSearchId(report);
+          li.append(idHint);
+        }
         list.append(li);
       }
     };
@@ -824,11 +852,11 @@ import Layout from "../../layouts/Layout.astro";
         list.append(empty);
         return;
       }
-      const filtered = allReports.filter((report) => matchesReportQuery(manageReportsSearchQuery, report));
+      const filtered = allReports.filter((report) => reportMatchesQuery(manageReportsSearchQuery, report, manageReportsSearchBy));
       if (!filtered.length) {
         const empty = document.createElement("li");
         empty.className = "hint";
-        empty.textContent = "No reports match this search.";
+        empty.textContent = noMatchText(manageReportsSearchBy);
         list.append(empty);
         return;
       }
@@ -837,7 +865,7 @@ import Layout from "../../layouts/Layout.astro";
         const a = document.createElement("a");
         a.href = workspaceHref(report.orgId, report.id, ownerSafe);
         a.dataset.route = "";
-        a.textContent = report.tema || report.id;
+        a.textContent = manageReportsSearchBy === "id" ? `${report.tema || report.id} · ${reportSearchId(report)}` : report.tema || report.id;
         const isWebsite = report.purpose === "website_registration";
         const badgeText = websiteRegistrationHint(report.orgId, report.id, report.purpose);
         const meta = document.createElement("span");
@@ -1020,11 +1048,11 @@ import Layout from "../../layouts/Layout.astro";
         list.append(empty);
         return;
       }
-      const filtered = [...reports].filter((report) => matchesReportQuery(reportSearchQuery, report)).sort(compareByTema);
+      const filtered = [...reports].filter((report) => reportMatchesQuery(reportSearchQuery, report, reportSearchBy)).sort(compareByTema);
       if (!filtered.length) {
         const empty = document.createElement("li");
         empty.className = "hint";
-        empty.textContent = "No reports match this search.";
+        empty.textContent = noMatchText(reportSearchBy);
         list.append(empty);
         return;
       }
@@ -1033,7 +1061,7 @@ import Layout from "../../layouts/Layout.astro";
         const a = document.createElement("a");
         a.href = workspaceHref(activeOrgId, report.id, ownerSafe);
         a.dataset.route = "";
-        a.textContent = report.tema || report.id;
+        a.textContent = reportSearchBy === "id" ? `${report.tema || report.id} · ${reportSearchId(report)}` : report.tema || report.id;
         li.append(a);
         const badgeText = websiteRegistrationHint(activeOrgId, report.id, report.purpose);
         if (badgeText) {
@@ -1159,24 +1187,74 @@ import Layout from "../../layouts/Layout.astro";
       }
     };
 
-    root.querySelector("[data-report-search]")?.addEventListener("input", (event) => {
-      const input = event.currentTarget;
-      if (!(input instanceof HTMLInputElement)) return;
-      reportSearchQuery = input.value;
-      paintReports();
-    });
-    root.querySelector("[data-recent-search]")?.addEventListener("input", (event) => {
-      const input = event.currentTarget;
-      if (!(input instanceof HTMLInputElement)) return;
-      recentSearchQuery = input.value;
-      paintRecent();
-    });
-    root.querySelector("[data-manage-reports-search]")?.addEventListener("input", (event) => {
-      const input = event.currentTarget;
-      if (!(input instanceof HTMLInputElement)) return;
-      manageReportsSearchQuery = input.value;
-      paintManageReports();
-    });
+    const openExactId = (
+      query: string,
+      rows: Array<{ id?: string; reportId?: string; orgId?: string }>,
+      orgFallback: string,
+    ) => {
+      const hit = exactReportById(query, rows);
+      const id = hit ? reportSearchId(hit) : "";
+      const org = hit?.orgId || orgFallback;
+      if (!hit || !id || !org) return;
+      window.location.href = workspaceHref(org, id, ownerSafe);
+    };
+
+    const bindReportSearch = (
+      inputSel: string,
+      selectSel: string,
+      apply: (query: string, by: ReportSearchBy) => void,
+      open: (query: string) => void,
+    ) => {
+      const input = root.querySelector(inputSel);
+      const select = root.querySelector(selectSel);
+      const sync = () => {
+        if (!(input instanceof HTMLInputElement)) return;
+        const by = select instanceof HTMLSelectElement ? readSearchBy(select.value) : "name";
+        input.placeholder = searchPlaceholder(by);
+        apply(input.value, by);
+      };
+      input?.addEventListener("input", sync);
+      select?.addEventListener("change", sync);
+      input?.addEventListener("keydown", (event) => {
+        if (!(event instanceof KeyboardEvent) || event.key !== "Enter") return;
+        if (!(input instanceof HTMLInputElement)) return;
+        const by = select instanceof HTMLSelectElement ? readSearchBy(select.value) : "name";
+        if (by !== "id") return;
+        event.preventDefault();
+        open(input.value);
+      });
+    };
+
+    bindReportSearch(
+      "[data-report-search]",
+      "[data-report-search-by]",
+      (query, by) => {
+        reportSearchQuery = query;
+        reportSearchBy = by;
+        paintReports();
+      },
+      (query) => openExactId(query, reports, activeOrgId),
+    );
+    bindReportSearch(
+      "[data-recent-search]",
+      "[data-recent-search-by]",
+      (query, by) => {
+        recentSearchQuery = query;
+        recentSearchBy = by;
+        paintRecent();
+      },
+      (query) => openExactId(query, recent, ""),
+    );
+    bindReportSearch(
+      "[data-manage-reports-search]",
+      "[data-manage-reports-search-by]",
+      (query, by) => {
+        manageReportsSearchQuery = query;
+        manageReportsSearchBy = by;
+        paintManageReports();
+      },
+      (query) => openExactId(query, allReports, ""),
+    );
 
     void (async () => {
       try {

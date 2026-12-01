@@ -356,6 +356,56 @@ describe("tracker checklist status", () => {
   });
 });
 
+describe("tracker id search", () => {
+  it("shows only the issue or the group whose id was typed", async () => {
+    const w = await boot();
+    w.postMessage(
+      {
+        target: "ereport-tracker",
+        type: "load",
+        payload: {
+          sections: [
+            {
+              id: "sec-1",
+              title: "Sección",
+              groups: [
+                {
+                  id: "group-yn4yix",
+                  title: "Subsección",
+                  items: [
+                    { id: "group-yn4yix-1cbg7ai", nombre: "La incidencia" },
+                    { id: "group-yn4yix-other", nombre: "Otra" },
+                  ],
+                },
+                {
+                  id: "group-other",
+                  title: "Otra subsección",
+                  items: [{ id: "group-other-item", nombre: "Ajena" }],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      "*",
+    );
+    await tick(40);
+    const search = w.document.getElementById("issue-search") as HTMLInputElement;
+    const ids = () => all(w, ".item-card").map((el) => el.dataset.item);
+    const typeId = async (value: string) => {
+      search.value = value;
+      search.dispatchEvent(new w.Event("input"));
+      await tick(200);
+    };
+    await typeId("group-yn4yix-1cbg7ai");
+    expect(ids()).toEqual(["group-yn4yix-1cbg7ai"]);
+    expect(all(w, ".group-block").map((el) => el.dataset.group)).toEqual(["group-yn4yix"]);
+    await typeId("group-yn4yix");
+    expect(ids().sort()).toEqual(["group-yn4yix-1cbg7ai", "group-yn4yix-other"]);
+    expect(all(w, ".group-block").map((el) => el.dataset.group)).toEqual(["group-yn4yix"]);
+  });
+});
+
 describe("tracker date filter", () => {
   it("shows only issues from today, yesterday, this week, or this month while the filter is on", async () => {
     const w = await boot();
