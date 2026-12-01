@@ -1318,6 +1318,16 @@ body.is-readonly #meta-panel button[data-act] {
           <input type="search" id="issue-search" placeholder="Escribe para aislar issues o subsecciones…" autocomplete="off" spellcheck="false" />
         </label>
         <div class="issue-search-bar__sort" role="group" aria-label="Orden de incidencias">
+          <label class="issue-search-bar__sort-mode" for="issue-date-filter">
+            Fecha
+            <select id="issue-date-filter" aria-label="Filtrar incidencias por fecha">
+              <option value="">Todas</option>
+              <option value="today">Hoy</option>
+              <option value="yesterday">Ayer</option>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+            </select>
+          </label>
           <label class="issue-search-bar__sort-mode" for="issue-sort-mode">
             Orden
             <select id="issue-sort-mode">
@@ -1750,6 +1760,7 @@ function normalizeState(data) {
 }
 
 let issueSearchQuery = "";
+let issueDateFilter = "";
 
 function issueSortMode() {
   const mode = String(state?.issueSortMode || "").trim();
@@ -1898,10 +1909,62 @@ function itemMatchesSearch(item, needle) {
   );
 }
 
+function issueDateFilterActive() {
+  return issueDateFilter === "today" || issueDateFilter === "yesterday" || issueDateFilter === "week" || issueDateFilter === "month";
+}
+
+function issueDateFilterLabel() {
+  if (issueDateFilter === "today") return "hoy";
+  if (issueDateFilter === "yesterday") return "ayer";
+  if (issueDateFilter === "week") return "esta semana";
+  if (issueDateFilter === "month") return "este mes";
+  return "";
+}
+
+function itemCalendarDate(item) {
+  const raw = String(item?.fechaIncidencia || "").trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function startOfLocalDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function itemMatchesDateFilter(item) {
+  if (!issueDateFilterActive()) return true;
+  const day = itemCalendarDate(item);
+  if (!day) return false;
+  const today = startOfLocalDay(new Date());
+  if (issueDateFilter === "today") return day.getTime() === today.getTime();
+  if (issueDateFilter === "yesterday") {
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    return day.getTime() === yesterday.getTime();
+  }
+  if (issueDateFilter === "week") {
+    const dow = today.getDay();
+    const mondayOffset = dow === 0 ? 6 : dow - 1;
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - mondayOffset);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    return day >= start && day < end;
+  }
+  return day.getFullYear() === today.getFullYear() && day.getMonth() === today.getMonth();
+}
+
+function itemPassesView(item, needle) {
+  return itemMatchesDateFilter(item) && itemMatchesSearch(item, needle);
+}
+
 function groupMatchesSearch(grp, needle) {
   if (!needle) return true;
   if (textMatchesSearch(grp.title, needle)) return true;
   return (grp.items || []).some((it) => itemMatchesSearch(it, needle));
+}
+
+function groupVisible(grp, needle) {
+  if (issueDateFilterActive()) return (grp.items || []).some((it) => itemPassesView(it, needle));
+  return groupMatchesSearch(grp, needle);
 }
 
 function sectionMatchesSearch(sec, needle) {
@@ -1911,16 +1974,24 @@ function sectionMatchesSearch(sec, needle) {
   return (sec.groups || []).some((grp) => groupMatchesSearch(grp, needle));
 }
 
+function sectionVisible(sec, needle) {
+  if (!issueDateFilterActive()) return sectionMatchesSearch(sec, needle);
+  if ((sec.items || []).some((it) => itemPassesView(it, needle))) return true;
+  return (sec.groups || []).some((grp) => groupVisible(grp, needle));
+}
+
 function updateIssueSearchMeta(visibleCount, totalCount) {
   const meta = document.getElementById("issue-search-meta");
   if (!meta) return;
   const needle = issueSearchNeedle();
+  const period = issueDateFilterLabel();
   const sortLabel = issueSortMetaLabel();
-  if (!needle) {
+  const tail = period ? `${period} · ${sortLabel}` : sortLabel;
+  if (!needle && !period) {
     meta.textContent = totalCount ? `${totalCount} incidencia(s) · ${sortLabel}` : sortLabel;
     return;
   }
-  meta.textContent = `${visibleCount} de ${totalCount} incidencia(s) · ${sortLabel}`;
+  meta.textContent = `${visibleCount} de ${totalCount} incidencia(s) · ${tail}`;
 }
 
 const SECTION_ITEMS = "__section__";
@@ -3084,12 +3155,13 @@ function renderNavRail() {
   const rail = document.getElementById("nav-rail");
   if (!rail) return;
   const needle = issueSearchNeedle();
+  const dateOn = issueDateFilterActive();
   sortReportContents();
   rail.innerHTML = state.sections
-    .filter((sec) => sectionMatchesSearch(sec, needle))
+    .filter((sec) => sectionVisible(sec, needle))
     .map((sec) => {
-      const openItems = (sec.items || []).filter((item) => itemMatchesSearch(item, needle));
-      const groups = (sec.groups || []).filter((grp) => groupMatchesSearch(grp, needle));
+      const openItems = (sec.items || []).filter((item) => itemPassesView(item, needle));
+      const groups = (sec.groups || []).filter((grp) => groupVisible(grp, needle));
       return `
     <div class="nav-sec" data-section="${escapeAttr(sec.id)}" title="${escapeAttr(sec.title)}">
       <div class="nav-sec-label">${escapeHtml(shortNavLabel(sec))} · ${escapeHtml(sec.title)}</div>
@@ -3105,7 +3177,7 @@ function renderNavRail() {
         `),
         ...groups.flatMap((grp) =>
           (grp.items || [])
-            .filter((item) => !needle || textMatchesSearch(grp.title, needle) || itemMatchesSearch(item, needle))
+            .filter((item) => dateOn ? itemPassesView(item, needle) : (!needle || textMatchesSearch(grp.title, needle) || itemMatchesSearch(item, needle)))
             .map((item) => `
           <button type="button" class="nav-dot ${navDotClass(effectiveStatus(item))}"
             data-target="item-${item.id}"
@@ -3357,7 +3429,8 @@ function render() {
   syncIssueSortControls();
   sortReportContents();
   const needle = issueSearchNeedle();
-  const searching = !!needle;
+  const dateOn = issueDateFilterActive();
+  const searching = !!needle || dateOn;
   let totalIssues = 0;
   let visibleIssues = 0;
   (state.sections || []).forEach((sec) => {
@@ -3367,11 +3440,11 @@ function render() {
     });
   });
   root.innerHTML = state.sections.map((sec, secIdx, secArr) => {
-    const secVisible = sectionMatchesSearch(sec, needle);
+    const secVisible = sectionVisible(sec, needle);
     const forceExpand = searching && secVisible;
     const secCollapsed = forceExpand ? false : isCollapsed("sections", sec.id);
-    const openItems = (sec.items || []).filter((it) => itemMatchesSearch(it, needle));
-    const groups = (sec.groups || []).filter((grp) => groupMatchesSearch(grp, needle));
+    const openItems = (sec.items || []).filter((it) => itemPassesView(it, needle));
+    const groups = (sec.groups || []).filter((grp) => groupVisible(grp, needle));
     visibleIssues += openItems.length;
     return `
     <section class="section-block${secCollapsed ? " is-collapsed" : ""}${secVisible ? "" : " is-search-hidden"}" id="sec-${escapeAttr(sec.id)}" data-section="${escapeAttr(sec.id)}">
@@ -3409,8 +3482,8 @@ function render() {
       ${groups.map((grp, grpIdx) => {
         const grpForceExpand = searching;
         const grpCollapsed = grpForceExpand ? false : isCollapsed("groups", grp.id);
-        const grpTitleMatch = !needle || textMatchesSearch(grp.title, needle);
-        const grpItems = (grp.items || []).filter((it) => grpTitleMatch || itemMatchesSearch(it, needle));
+        const grpTitleMatch = !dateOn && (!needle || textMatchesSearch(grp.title, needle));
+        const grpItems = (grp.items || []).filter((it) => grpTitleMatch || itemPassesView(it, needle));
         visibleIssues += grpItems.length;
         return `
         <div class="group-block subcontainer${grpCollapsed ? " is-collapsed" : ""}" id="grp-${escapeAttr(grp.id)}" data-group="${escapeAttr(grp.id)}">
@@ -4349,6 +4422,7 @@ document.getElementById("howto-modal").addEventListener("click", (e) => {
   const search = document.getElementById("issue-search");
   const modeEl = document.getElementById("issue-sort-mode");
   const revEl = document.getElementById("issue-sort-reverse");
+  const dateEl = document.getElementById("issue-date-filter");
   if (search instanceof HTMLInputElement) {
     let searchTimer = 0;
     const applySearch = () => {
@@ -4366,6 +4440,14 @@ document.getElementById("howto-modal").addEventListener("click", (e) => {
         search.value = "";
         applySearch();
       }
+    });
+  }
+  if (dateEl instanceof HTMLSelectElement) {
+    dateEl.addEventListener("change", () => {
+      const next = dateEl.value;
+      issueDateFilter = next === "today" || next === "yesterday" || next === "week" || next === "month" ? next : "";
+      collectFromDom();
+      render();
     });
   }
   if (modeEl instanceof HTMLSelectElement) {

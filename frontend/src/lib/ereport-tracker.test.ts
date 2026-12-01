@@ -96,6 +96,12 @@ describe("vendored tracker assets", () => {
 
   it("searches and sorts issues by alpha, date, or custom order", () => {
     expect(tracker).toContain('id="issue-search"');
+    expect(tracker).toContain('id="issue-date-filter"');
+    expect(tracker).toContain("function itemMatchesDateFilter(");
+    expect(tracker).toContain('value="today"');
+    expect(tracker).toContain('value="yesterday"');
+    expect(tracker).toContain('value="week"');
+    expect(tracker).toContain('value="month"');
     expect(tracker).toContain('id="issue-sort-mode"');
     expect(tracker).toContain('id="issue-sort-reverse"');
     expect(tracker).toContain("function sortReportContents(");

@@ -356,6 +356,69 @@ describe("tracker checklist status", () => {
   });
 });
 
+describe("tracker date filter", () => {
+  it("shows only issues from today, yesterday, this week, or this month while the filter is on", async () => {
+    const w = await boot();
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const stamp = (d: Date) =>
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T12:00`;
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    w.postMessage(
+      {
+        target: "ereport-tracker",
+        type: "load",
+        payload: {
+          sections: [
+            {
+              id: "sec-1",
+              title: "Sección",
+              groups: [
+                {
+                  id: "grp-now",
+                  title: "Actual",
+                  items: [
+                    { id: "hoy", nombre: "De hoy", fechaIncidencia: stamp(today) },
+                    { id: "ayer", nombre: "De ayer", fechaIncidencia: stamp(yesterday) },
+                  ],
+                },
+                {
+                  id: "grp-old",
+                  title: "Viejo",
+                  items: [{ id: "viejo", nombre: "De antes", fechaIncidencia: "2000-01-01T12:00" }],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      "*",
+    );
+    await tick(40);
+    const ids = () => all(w, ".item-card").map((el) => el.dataset.item);
+    expect(ids().sort()).toEqual(["ayer", "hoy", "viejo"]);
+    const select = w.document.getElementById("issue-date-filter") as HTMLSelectElement;
+    const choose = async (value: string) => {
+      select.value = value;
+      select.dispatchEvent(new w.Event("change"));
+      await tick(30);
+    };
+    await choose("today");
+    expect(ids()).toEqual(["hoy"]);
+    expect(all(w, ".group-block").map((el) => el.dataset.group)).toEqual(["grp-now"]);
+    await choose("yesterday");
+    expect(ids()).toEqual(["ayer"]);
+    await choose("week");
+    expect(ids()).toContain("hoy");
+    expect(ids()).not.toContain("viejo");
+    await choose("month");
+    expect(ids()).toContain("hoy");
+    expect(ids()).not.toContain("viejo");
+    await choose("");
+    expect(ids().sort()).toEqual(["ayer", "hoy", "viejo"]);
+  });
+});
+
 describe("tracker host commands", () => {
   const send = async (w: Window, command: string) => {
     w.postMessage({ target: "ereport-tracker", type: "command", command }, "*");
