@@ -103,6 +103,22 @@ func TestEreportV1BranchSnapshotStaysPut(t *testing.T) {
 	if missing.Code != http.StatusNotFound {
 		t.Fatalf("missing branch: %d %s", missing.Code, missing.Body.String())
 	}
+
+	mainRef := v1JSON(t, app, secret, http.MethodGet, v1Base+"/branches/main", nil)
+	if mainRef.Code != http.StatusOK {
+		t.Fatalf("get main: %d %s", mainRef.Code, mainRef.Body.String())
+	}
+	mainBody := decodeMap(t, mainRef)
+	if mainBody["source"] != "main" || mainBody["snapshot"] != false {
+		t.Fatalf("main flags: %#v", mainBody)
+	}
+	if mainBody["payload"].(map[string]any)["reportName"] != "despues" {
+		t.Fatal("branches/main did not return the live report")
+	}
+	card, _ := mainBody["branch"].(map[string]any)
+	if card["branchId"] != "main" {
+		t.Fatalf("main card: %#v", card)
+	}
 }
 
 func TestEreportV1BranchCompareDoesNotWrite(t *testing.T) {

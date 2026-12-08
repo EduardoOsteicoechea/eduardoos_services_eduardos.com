@@ -188,7 +188,7 @@ import Layout from "../../layouts/Layout.astro";
     <div class="ereport-modal" data-modal="ids" hidden>
       <div class="panel ereport-ids-panel" role="dialog" aria-modal="true" aria-labelledby="ereport-ids-title">
         <h2 id="ereport-ids-title">IDs del reporte</h2>
-        <p class="hint">Úsalos con el connector / API key (`EDUARDOOS_ORG_ID`, `EDUARDOOS_REPORT_ID`, `EDUARDOOS_BRANCH_ID`).</p>
+        <p class="hint">Úsalos con el connector / API key (`EDUARDOOS_ORG_ID`, `EDUARDOOS_REPORT_ID`, `EDUARDOOS_BRANCH_ID`). Sin otra rama abierta, Branch ID es main.</p>
         <form class="ereport-ids-form" data-ids-form>
           <label for="ereport-modal-org-id">
             Org ID
@@ -853,6 +853,7 @@ import Layout from "../../layouts/Layout.astro";
 
     const liveOrgId = () => orgId || params.get("org")?.trim() || "";
     const liveReportId = () => reportId || params.get("report")?.trim() || pretty.reportId || "";
+    const liveBranchId = () => branchUserId.trim() || "main";
 
     const fillIdsFields = (modal?: HTMLElement | null) => {
       const hostEl =
@@ -865,7 +866,7 @@ import Layout from "../../layouts/Layout.astro";
       const orgInput = hostEl.querySelector("[data-ids-org]");
       const reportInput = hostEl.querySelector("[data-ids-report]");
       const branchInput = hostEl.querySelector("[data-ids-branch]");
-      const branchVal = branchUserId.trim();
+      const branchVal = liveBranchId();
       if (orgInput instanceof HTMLInputElement) {
         orgInput.value = orgVal;
         orgInput.defaultValue = orgVal;
@@ -880,7 +881,7 @@ import Layout from "../../layouts/Layout.astro";
         branchInput.value = branchVal;
         branchInput.defaultValue = branchVal;
         branchInput.title = branchVal;
-        branchInput.placeholder = branchVal ? "" : "Abre una rama para ver su ID";
+        branchInput.placeholder = "";
       }
     };
 
@@ -1636,7 +1637,7 @@ import Layout from "../../layouts/Layout.astro";
         const kind = copyId.dataset.copyId;
         const orgVal = liveOrgId();
         const reportVal = liveReportId();
-        const branchVal = branchUserId.trim();
+        const branchVal = liveBranchId();
         const text =
           kind === "org"
             ? orgVal

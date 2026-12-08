@@ -154,12 +154,35 @@ func (a *App) ereportV1CreateBranchHandler(w http.ResponseWriter, r *http.Reques
 	a.writeV1BranchSnapshot(w, r, user, meta, branch, created)
 }
 
+func (a *App) writeV1MainReport(w http.ResponseWriter, r *http.Request, user *User, meta ereportMeta, payload map[string]any) {
+	payload = rewriteEreportImageURLsForV1(deepCloneMap(payload), meta.OrgID, meta.ID)
+	ownerSafe := displayOwnerSafe(user.Email)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"orgId":       meta.OrgID,
+		"reportId":    meta.ID,
+		"ownerUserId": user.ID,
+		"ownerSafe":   ownerSafe,
+		"source":      "main",
+		"snapshot":    false,
+		"viewUrl":     a.ereportViewURL(r, ownerSafe, meta.OrgID, meta.ID),
+		"branch": map[string]any{
+			"branchId": "main",
+			"kind":     "main",
+		},
+		"payload": payload,
+	})
+}
+
 func (a *App) ereportV1GetBranchHandler(w http.ResponseWriter, r *http.Request) {
-	user, meta, _, ok := a.ereportV1OwnedReport(w, r)
+	user, meta, payload, ok := a.ereportV1OwnedReport(w, r)
 	if !ok {
 		return
 	}
 	creatorID := strings.TrimSpace(r.PathValue("userId"))
+	if strings.EqualFold(creatorID, "main") {
+		a.writeV1MainReport(w, r, user, meta, payload)
+		return
+	}
 	if !validEreportID(creatorID) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return

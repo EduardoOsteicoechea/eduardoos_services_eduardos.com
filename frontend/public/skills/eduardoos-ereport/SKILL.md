@@ -132,7 +132,7 @@ python .ereport/ereport_client.py branch compare LEFT RIGHT
 
 `LEFT` and `RIGHT` are `main` or a `creatorUserId`. Compare lists issues that exist on only one side and issues whose text or status differ. It does not merge and it does not write either side.
 
-`branch use` writes `EDUARDOOS_BRANCH_ID`. Paste the same Branch ID from the eReport IDs dialog (Copiar branch, or Copiar todos). While it is set, `get` and a GET of the connected report path download that snapshot. `put` still writes the main report and leaves the snapshot unchanged. Only the branch creator can edit that snapshot, from the signed-in editor.
+`branch use` writes `EDUARDOOS_BRANCH_ID`. Paste the same Branch ID from the eReport IDs dialog (Copiar branch, or Copiar todos). With no other branch open, that dialog shows `main`. `EDUARDOOS_BRANCH_ID=main` or empty keeps `get` on the live report. Any other id makes `get`, and a GET of the connected report path, download that snapshot. `put` still writes the main report and leaves the snapshot unchanged. Only the branch creator can edit that snapshot, from the signed-in editor.
 
 ### Mode D (local execution log — consent first)
 

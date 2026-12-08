@@ -360,6 +360,8 @@ describe("eReport workspace chrome", () => {
     expect(workspaceSrc).toContain("data-ids-org");
     expect(workspaceSrc).toContain("data-ids-branch");
     expect(workspaceSrc).toContain("EDUARDOOS_BRANCH_ID");
+    expect(workspaceSrc).toContain('branchUserId.trim() || "main"');
+    expect(workspaceSrc).not.toContain("Abre una rama para ver su ID");
     expect(workspaceSrc).toContain("fillIdsFields");
     expect(workspaceSrc).toContain("createReportInvite(");
     expect(workspaceSrc).toContain('name="hours"');
