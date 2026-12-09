@@ -196,6 +196,9 @@ func mutateCreateItem(sectionID, groupID string) ereportNodeMutator {
 		if v, ok := body["fechaSolucion"]; ok {
 			item["fechaSolucion"] = asString(v)
 		}
+		if v, ok := body["imagesIncidencia"]; ok {
+			item["imagesIncidencia"] = v
+		}
 		if err := applyEreportSeverityField(item, body, "severidadIncidencia"); err != nil {
 			return nil, err
 		}

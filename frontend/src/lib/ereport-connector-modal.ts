@@ -187,7 +187,7 @@ export function wireEreportConnectorMenu(root: ParentNode = document) {
       ev.preventDefault();
       const orgId = node.getAttribute("data-org-id") || undefined;
       const reportId = node.getAttribute("data-report-id") || undefined;
-      void openEreportConnectorModal({ orgId, reportId });
+      void import("./ereport-bug-choice").then((m) => m.openEreportBugChoice({ orgId, reportId }));
     });
   });
 }

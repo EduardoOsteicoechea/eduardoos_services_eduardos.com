@@ -28,11 +28,12 @@ Documented in live `GET /api/v1/docs` → `payloadSchema.ereport.websiteRegistra
 
 1. Hub: create report with purpose **Website registration**, or **Manage reports → Assign to site** (picks default section/subsection; moves the binding if another report already had it).
 2. Cookie `GET /api/ereport/access` → `websiteRegistration: { orgId, reportId, tema, sectionId?, groupId? } | null`.
-3. eduardoos.com chrome: menu **Connector** + header **bug_report** (left of the menu opener) only with entitlement + binding → **quick issue modal** (add-only; nombre until first `.`; optimistic save; `fechaIncidencia` + `reportDate` = today).
-4. Quick modal **settings** (gear): default section + subsection persisted via `PATCH …/site-connector` (+ `localStorage` `ereport.connector.defaults`); **Advanced** → `/ereport/web-connector`.
-5. External hosts without the hub: `embed.js` **Configure** (⚙) opens `/ereport/connector-config` and stores `ereport.embed.binding`.
-6. `.ereport/.env`: `EDUARDOOS_ORG_ID` / `EDUARDOOS_REPORT_ID` = that report. API still allows all owned reports; UI locks to the binding.
-7. Without binding: Connector / bug button hidden; use hub + local `.ereport` file (dev reporting).
+3. eduardoos.com chrome: header **bug_report** (left of the menu opener) only with entitlement + binding → choice **Details** (quick issue modal) or **Screenshot** (viewport capture, fullscreen crop/draw, then title, then optional description; image on `imagesIncidencia`).
+4. Android: hub purpose `android_registration` + `androidPackage`. `GET /api/ereport/access` → `androidRegistrations`. Quick issue sends `androidPackage` instead of `hostOrigin`.
+5. Quick modal **settings** (gear): default section + subsection persisted via `PATCH …/site-connector` (+ `localStorage` `ereport.connector.defaults`); **Advanced** → `/ereport/web-connector`.
+6. External hosts without the hub: `embed.js` **Configure** (⚙) opens `/ereport/connector-config` and stores `ereport.embed.binding`.
+7. `.ereport/.env`: `EDUARDOOS_ORG_ID` / `EDUARDOOS_REPORT_ID` = that report. API still allows all owned reports; UI locks to the binding.
+8. Without binding: Connector / bug button hidden; use hub + local `.ereport` file (dev reporting).
 
 ## Mandatory: execution-logging consent (before Mode D)
 
@@ -71,7 +72,7 @@ Never enable logging silently. Never imply REJECT blocks eReport API sync.
 | **C** | Parse complaints → append open issues → post |
 | **D** | Local execution log — **only after user ACCEPT** |
 | **W** | Web project — mount `https://eduardoos.com/ereport/embed.js` with website-registration org/report |
-| **S** | Site shell on eduardoos.com — Connector / bug_report → quick modal (see Website registration) |
+| **S** | Site shell on eduardoos.com — bug_report → Details or Screenshot (see Website registration) |
 
 ### Mode W (web embed)
 

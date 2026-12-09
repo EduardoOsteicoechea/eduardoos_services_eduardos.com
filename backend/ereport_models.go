@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -34,7 +35,10 @@ const (
 const (
 	ereportPurposeOther   = "other"
 	ereportPurposeWebsite = "website_registration"
+	ereportPurposeAndroid = "android_registration"
 )
+
+var androidPackagePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$`)
 
 type ereportCard struct {
 	ID           string `json:"id"`
@@ -53,10 +57,11 @@ type ereportMeta struct {
 	Tema               string   `json:"tema"`
 	ReportNumber       string   `json:"reportNumber,omitempty"`
 	ReportDate         string   `json:"reportDate,omitempty"`
-	Purpose            string   `json:"purpose,omitempty"` // website_registration | other
+	Purpose            string   `json:"purpose,omitempty"` // website_registration | android_registration | other
 	ConnectorSectionID string   `json:"connectorSectionId,omitempty"`
 	ConnectorGroupID   string   `json:"connectorGroupId,omitempty"`
 	ConnectorHosts     []string `json:"connectorHosts,omitempty"`
+	AndroidPackage     string   `json:"androidPackage,omitempty"`
 	OrgID              string   `json:"orgId"`
 	OwnerUserID        string   `json:"ownerUserId"`
 	OwnerEmail         string   `json:"ownerEmail,omitempty"`
@@ -75,6 +80,16 @@ type websiteRegistrationBinding struct {
 	SectionID      string   `json:"sectionId,omitempty"`
 	GroupID        string   `json:"groupId,omitempty"`
 	ConnectorHosts []string `json:"connectorHosts,omitempty"`
+}
+
+// androidRegistrationBinding is a report registered for an Android applicationId.
+type androidRegistrationBinding struct {
+	OrgID          string `json:"orgId"`
+	ReportID       string `json:"reportId"`
+	Tema           string `json:"tema"`
+	SectionID      string `json:"sectionId,omitempty"`
+	GroupID        string `json:"groupId,omitempty"`
+	AndroidPackage string `json:"androidPackage,omitempty"`
 }
 
 type ereportOrgCard struct {
@@ -278,7 +293,11 @@ func defaultWebsiteConnectorIDs() (sectionID, groupID string) {
 // applyWebsiteConnectorDefaults sets connectorSectionId/connectorGroupId on meta
 // when purpose is website_registration and they are not already set.
 func applyWebsiteConnectorDefaults(meta *ereportMeta) {
-	if meta == nil || normalizeEreportPurpose(meta.Purpose) != ereportPurposeWebsite {
+	if meta == nil {
+		return
+	}
+	purpose := normalizeEreportPurpose(meta.Purpose)
+	if purpose != ereportPurposeWebsite && purpose != ereportPurposeAndroid {
 		return
 	}
 	if strings.TrimSpace(meta.ConnectorSectionID) != "" && strings.TrimSpace(meta.ConnectorGroupID) != "" {
@@ -324,9 +343,19 @@ func normalizeEreportPurpose(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case ereportPurposeWebsite, "website":
 		return ereportPurposeWebsite
+	case ereportPurposeAndroid, "android", "android_app":
+		return ereportPurposeAndroid
 	default:
 		return ereportPurposeOther
 	}
+}
+
+func normalizeAndroidPackage(raw string) (string, bool) {
+	pkg := strings.TrimSpace(raw)
+	if len(pkg) < 3 || len(pkg) > 200 || !androidPackagePattern.MatchString(pkg) {
+		return "", false
+	}
+	return pkg, true
 }
 
 func websiteRegistrationFromMeta(meta ereportMeta) websiteRegistrationBinding {
@@ -466,6 +495,45 @@ func (a *App) listWebsiteRegistrations(ownerUserID string) []websiteRegistration
 				continue
 			}
 			binding := websiteRegistrationFromMeta(meta)
+			binding.OrgID = org.ID
+			out = append(out, binding)
+		}
+	}
+	return out
+}
+
+func androidRegistrationFromMeta(meta ereportMeta) androidRegistrationBinding {
+	return androidRegistrationBinding{
+		OrgID:          meta.OrgID,
+		ReportID:       meta.ID,
+		Tema:           meta.Tema,
+		SectionID:      strings.TrimSpace(meta.ConnectorSectionID),
+		GroupID:        strings.TrimSpace(meta.ConnectorGroupID),
+		AndroidPackage: strings.TrimSpace(meta.AndroidPackage),
+	}
+}
+
+// listAndroidRegistrations returns every report with purpose android_registration.
+func (a *App) listAndroidRegistrations(ownerUserID string) []androidRegistrationBinding {
+	out := make([]androidRegistrationBinding, 0)
+	idx, err := a.ereport.loadOrgsIndex(ownerUserID)
+	if err != nil {
+		return out
+	}
+	for _, org := range idx.Orgs {
+		lib, libErr := a.ereport.loadOrgLibrary(ownerUserID, org.ID)
+		if libErr != nil {
+			continue
+		}
+		for _, card := range lib.Reports {
+			meta, _, loadErr := a.ereport.loadReport(ownerUserID, org.ID, card.ID)
+			if loadErr != nil {
+				continue
+			}
+			if normalizeEreportPurpose(meta.Purpose) != ereportPurposeAndroid {
+				continue
+			}
+			binding := androidRegistrationFromMeta(meta)
 			binding.OrgID = org.ID
 			out = append(out, binding)
 		}

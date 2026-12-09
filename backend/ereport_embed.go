@@ -251,6 +251,41 @@ func (a *App) loadOwnedWebsiteRegistration(user *User, orgID, reportID string) (
 	return meta, payload, nil
 }
 
+func (a *App) loadOwnedConnectorRegistration(user *User, orgID, reportID string) (ereportMeta, map[string]any, error) {
+	meta, payload, err := a.ereport.loadReport(user.ID, orgID, reportID)
+	if err != nil {
+		return ereportMeta{}, nil, err
+	}
+	switch normalizeEreportPurpose(meta.Purpose) {
+	case ereportPurposeWebsite, ereportPurposeAndroid:
+		return meta, payload, nil
+	default:
+		return ereportMeta{}, nil, apiWriteErr("forbidden", "report is not a connector registration")
+	}
+}
+
+func (a *App) requireAndroidPackageAllowed(w http.ResponseWriter, r *http.Request, meta ereportMeta, raw string) (string, bool) {
+	expected := strings.TrimSpace(meta.AndroidPackage)
+	if expected == "" {
+		writeJSON(w, http.StatusForbidden, map[string]any{
+			"error":      "forbidden",
+			"message":    "This Android registration has no package name. Set it in the eReport hub.",
+			"request_id": requestIDFrom(r, w),
+		})
+		return "", false
+	}
+	pkg, ok := normalizeAndroidPackage(raw)
+	if !ok || pkg != expected {
+		writeJSON(w, http.StatusForbidden, map[string]any{
+			"error":      "forbidden",
+			"message":    "Android package does not match this report.",
+			"request_id": requestIDFrom(r, w),
+		})
+		return "", false
+	}
+	return pkg, true
+}
+
 func resolveEmbedSectionGroup(meta ereportMeta, payload map[string]any) (sectionID, groupID string, err error) {
 	sectionID = strings.TrimSpace(meta.ConnectorSectionID)
 	groupID = strings.TrimSpace(meta.ConnectorGroupID)
@@ -520,12 +555,14 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 	var body struct {
-		OrgID      string `json:"orgId"`
-		ReportID   string `json:"reportId"`
-		Text       string `json:"text"`
-		HostOrigin string `json:"hostOrigin"`
-		Nombre     string `json:"nombre"`
-		Incidencia string `json:"incidencia"`
+		OrgID            string `json:"orgId"`
+		ReportID         string `json:"reportId"`
+		Text             string `json:"text"`
+		HostOrigin       string `json:"hostOrigin"`
+		Nombre           string `json:"nombre"`
+		Incidencia       string `json:"incidencia"`
+		AndroidPackage   string `json:"androidPackage"`
+		ImagesIncidencia []any  `json:"imagesIncidencia"`
 	}
 	if !a.decodeEreportJSON(w, r, &body) {
 		return
@@ -550,12 +587,12 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	meta, payload, err := a.loadOwnedWebsiteRegistration(user, orgID, reportID)
+	meta, payload, err := a.loadOwnedConnectorRegistration(user, orgID, reportID)
 	if err != nil {
 		if apiErr := asAPIWriteErr(err); apiErr.Code == "forbidden" {
 			writeJSON(w, http.StatusForbidden, map[string]any{
 				"error":      "forbidden",
-				"message":    "Use a website registration report for the site connector.",
+				"message":    "Use a website or Android registration report for the connector.",
 				"request_id": requestIDFrom(r, w),
 			})
 			return
@@ -563,7 +600,11 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		a.writeEreportNotFound(w, r, orgID, reportID, ereportMissingReason(err))
 		return
 	}
-	if _, ok := a.requireEmbedHostAllowed(w, r, meta, body.HostOrigin); !ok {
+	if normalizeEreportPurpose(meta.Purpose) == ereportPurposeAndroid {
+		if _, ok := a.requireAndroidPackageAllowed(w, r, meta, body.AndroidPackage); !ok {
+			return
+		}
+	} else if _, ok := a.requireEmbedHostAllowed(w, r, meta, body.HostOrigin); !ok {
 		return
 	}
 	sectionID, groupID, sgErr := resolveEmbedSectionGroup(meta, payload)
@@ -589,6 +630,9 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 		"nombre":     nombre,
 		"incidencia": incidencia,
 		"status":     ereportNodeStatusReprobado,
+	}
+	if len(body.ImagesIncidencia) > 0 {
+		itemBody["imagesIncidencia"] = body.ImagesIncidencia
 	}
 
 	lock := ereportReportNodeLock(user.ID, orgID, reportID)
@@ -631,13 +675,13 @@ func (a *App) ereportV1EmbedQuickIssueHandler(w http.ResponseWriter, r *http.Req
 	a.auditEvent(r, "ereport_embed_quick_issue", "ok", user.ID)
 	ownerSafe := displayOwnerSafe(user.Email)
 	out := map[string]any{
-		"node":       node,
-		"orgId":      orgID,
-		"reportId":   reportID,
-		"sectionId":  sectionID,
-		"groupId":    groupID,
-		"viewUrl":    a.ereportViewURL(r, ownerSafe, orgID, reportID),
-		"meta":       meta2,
+		"node":      node,
+		"orgId":     orgID,
+		"reportId":  reportID,
+		"sectionId": sectionID,
+		"groupId":   groupID,
+		"viewUrl":   a.ereportViewURL(r, ownerSafe, orgID, reportID),
+		"meta":      meta2,
 	}
 	if snapshotID != "" {
 		out["snapshotId"] = snapshotID

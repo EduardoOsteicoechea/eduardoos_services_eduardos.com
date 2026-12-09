@@ -248,6 +248,168 @@
     }
   }
 
+  var shotLoad = null;
+  function ensureShotFlow(baseUrl) {
+    if (global.EduardoOSEreportShot) return Promise.resolve(global.EduardoOSEreportShot);
+    if (shotLoad) return shotLoad;
+    shotLoad = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = String(baseUrl || scriptBaseUrl()).replace(/\/$/, "") + "/ereport/shot-flow.js";
+      script.async = true;
+      script.onload = function () {
+        if (global.EduardoOSEreportShot) resolve(global.EduardoOSEreportShot);
+        else reject(new Error("shot"));
+      };
+      script.onerror = function () {
+        reject(new Error("shot"));
+      };
+      document.head.appendChild(script);
+    });
+    return shotLoad;
+  }
+
+  function frameFromStream(stream) {
+    return new Promise(function (resolve, reject) {
+      var video = document.createElement("video");
+      video.srcObject = stream;
+      video.muted = true;
+      video.playsInline = true;
+      video.onloadeddata = function () {
+        var canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth || 1;
+        canvas.height = video.videoHeight || 1;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) {
+          stream.getTracks().forEach(function (track) {
+            track.stop();
+          });
+          reject(new Error("canvas"));
+          return;
+        }
+        ctx.drawImage(video, 0, 0);
+        stream.getTracks().forEach(function (track) {
+          track.stop();
+        });
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("blob"));
+        }, "image/png");
+      };
+      video.onerror = function () {
+        reject(new Error("video"));
+      };
+      video.play().catch(reject);
+    });
+  }
+
+  function captureDisplayBlob() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      return Promise.reject(new Error("Screen capture is not available in this app. Use Details."));
+    }
+    return navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }).then(frameFromStream);
+  }
+
+  function saveEmbedShot(opts, blob, fields) {
+    var baseUrl = ((opts && opts.baseUrl) || scriptBaseUrl() || "https://eduardoos.com").replace(/\/$/, "");
+    var ids = resolveIds(opts || {});
+    var auth = ids.token || ids.apiKey;
+    if (!auth || !ids.orgId || !ids.reportId) {
+      return Promise.reject(new Error("eReport mount needs orgId, reportId, and token or apiKey."));
+    }
+    var body = new FormData();
+    body.append("file", blob, "screenshot.png");
+    var imageUrl =
+      baseUrl +
+      "/api/v1/ereport/orgs/" +
+      encodeURIComponent(ids.orgId) +
+      "/reports/" +
+      encodeURIComponent(ids.reportId) +
+      "/images";
+    return fetch(imageUrl, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + auth },
+      body: body,
+    })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok || !data || !data.id) {
+            throw new Error((data && data.message) || "Could not upload the screenshot.");
+          }
+          return data;
+        });
+      })
+      .then(function (image) {
+        var payload = {
+          orgId: ids.orgId,
+          reportId: ids.reportId,
+          nombre: fields.title,
+          incidencia: fields.description || "",
+          hostOrigin: "",
+          imagesIncidencia: [
+            {
+              id: image.id,
+              url: image.url || "",
+              mime: image.mime || "image/png",
+              name: image.name || "screenshot.png",
+            },
+          ],
+        };
+        try {
+          payload.hostOrigin = location.origin || "";
+        } catch (e) {
+          payload.hostOrigin = "";
+        }
+        if (opts && opts.platform === "android" && opts.androidPackage) {
+          payload.androidPackage = String(opts.androidPackage);
+        }
+        return fetch(baseUrl + "/api/v1/ereport/embed/quick-issue", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + auth,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }).then(function (res) {
+          return res.json().then(function (data) {
+            if (!res.ok) throw new Error((data && data.message) || "Could not save issue.");
+            return data;
+          });
+        });
+      });
+  }
+
+  function openBugChoice(opts) {
+    var baseUrl = ((opts && opts.baseUrl) || scriptBaseUrl() || "https://eduardoos.com").replace(/\/$/, "");
+    ensureShotFlow(baseUrl)
+      .then(function (shot) {
+        shot.openChoice({
+          onDetails: function () {
+            openQuickIssue(opts);
+          },
+          onScreenshot: function () {
+            captureDisplayBlob()
+              .then(function (blob) {
+                shot.editBlob(blob, {
+                  onDone: function (edited) {
+                    shot.askIssueText({
+                      onSave: function (fields) {
+                        return saveEmbedShot(opts, edited, fields);
+                      },
+                    });
+                  },
+                });
+              })
+              .catch(function (err) {
+                showHostError((err && err.message) || "Could not capture the screen. Use Details.");
+              });
+          },
+        });
+      })
+      .catch(function () {
+        openQuickIssue(opts);
+      });
+  }
+
   function openConfigure(opts) {
     var baseUrl = ((opts && opts.baseUrl) || scriptBaseUrl() || "https://eduardoos.com").replace(/\/$/, "");
     openIframeModal({
@@ -330,7 +492,7 @@
         openLegacySessionModal(opts);
         return;
       }
-      openQuickIssue(opts);
+      openBugChoice(opts);
     };
     var configure = function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
@@ -405,7 +567,7 @@
 
   global.EduardoOSEreport = {
     mount: mount,
-    open: openQuickIssue,
+    open: openBugChoice,
     configure: openConfigure,
     close: closeOverlay,
   };

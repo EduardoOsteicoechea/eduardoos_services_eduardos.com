@@ -175,6 +175,7 @@ import Layout from "../../layouts/Layout.astro";
                 <select name="purpose">
                   <option value="other" selected>Other</option>
                   <option value="website_registration">Website registration</option>
+                  <option value="android_registration">Android app</option>
                 </select>
               </label>
               <div class="ereport-hub__row">
@@ -258,6 +259,7 @@ import Layout from "../../layouts/Layout.astro";
             <select name="firstReportPurpose">
               <option value="other" selected>Other</option>
               <option value="website_registration">Website registration</option>
+              <option value="android_registration">Android app</option>
             </select>
           </label>
           <div class="ereport-hub__row">
@@ -283,6 +285,7 @@ import Layout from "../../layouts/Layout.astro";
             <select name="purpose">
               <option value="other" selected>Other</option>
               <option value="website_registration">Website registration</option>
+              <option value="android_registration">Android app</option>
             </select>
           </label>
           <div class="ereport-hub__row">
@@ -333,7 +336,7 @@ import Layout from "../../layouts/Layout.astro";
       <div data-view="manage-reports">
         <button class="btn" type="button" data-hub-back>Back to dashboard</button>
         <h2 class="product-dash__section-title">Manage reports</h2>
-        <p class="hint">Open, add as website registration, edit connector defaults, snapshot history, or delete permanently. Multiple website registration reports are allowed.</p>
+        <p class="hint">Open, add as website or Android registration, edit connector defaults, snapshot history, or delete permanently. Multiple website and Android registration reports are allowed.</p>
         <label class="ereport-search">
           Search reports
           <span class="ereport-search__row">
@@ -356,6 +359,13 @@ import Layout from "../../layouts/Layout.astro";
             <p class="hint" data-assign-report-name></p>
             <p class="hint" data-assign-hint>Adds this report as a website registration (does not demote others) and sets Connector section/subsection defaults.</p>
             <label>
+              Registration
+              <select name="platform" data-assign-platform>
+                <option value="website">Website</option>
+                <option value="android">Android app</option>
+              </select>
+            </label>
+            <label>
               Main section
               <select name="sectionId" data-assign-section required></select>
             </label>
@@ -363,7 +373,7 @@ import Layout from "../../layouts/Layout.astro";
               Subsection
               <select name="groupId" data-assign-group required></select>
             </label>
-            <label>
+            <label data-assign-hosts-label>
               Connector hosts (comma-separated; include port for localhost)
               <input
                 name="connectorHosts"
@@ -371,6 +381,17 @@ import Layout from "../../layouts/Layout.astro";
                 data-assign-hosts
                 placeholder="eduardoos.com, localhost:8080, localhost:3000"
                 autocomplete="off"
+              />
+            </label>
+            <label data-assign-package-label hidden>
+              Android package
+              <input
+                name="androidPackage"
+                type="text"
+                data-assign-package
+                placeholder="com.example.app"
+                autocomplete="off"
+                spellcheck="false"
               />
             </label>
             <p class="status" data-assign-status hidden></p>
@@ -430,6 +451,7 @@ import Layout from "../../layouts/Layout.astro";
     type RecentReportCard,
     type ReportCard,
     type ReportSearchBy,
+    type AndroidRegistrationBinding,
     type WebsiteRegistrationBinding,
   } from "../../lib/ereport";
   import { showErrorModal } from "../../lib/error-modal";
@@ -447,6 +469,8 @@ import Layout from "../../layouts/Layout.astro";
     let allReports: RecentReportCard[] = [];
     let sharedReports: EreportSharedCard[] = [];
     let websiteRegistrations: WebsiteRegistrationBinding[] = [];
+    let androidRegistrations: AndroidRegistrationBinding[] = [];
+    const ANDROID_PACKAGE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/;
     let historyOrgId = "";
     let historyReportId = "";
     let activeOrgId = "";
@@ -486,7 +510,16 @@ import Layout from "../../layouts/Layout.astro";
       return binding?.connectorHosts || [];
     };
 
+    const androidPackageFor = (orgId: string, reportId: string): string => {
+      const binding = androidRegistrations.find((b) => b.orgId === orgId && b.reportId === reportId);
+      return String(binding?.androidPackage || "").trim();
+    };
+
     const websiteRegistrationHint = (orgId: string, reportId: string, purpose?: string): string => {
+      if (purpose === "android_registration") {
+        const pkg = androidPackageFor(orgId, reportId);
+        return pkg ? `Android app · ${pkg}` : "Android app";
+      }
       if (purpose !== "website_registration") return "";
       const hosts = formatConnectorHosts(hostsForReport(orgId, reportId));
       return hosts ? `Website registration · ${hosts}` : "Website registration";
@@ -866,6 +899,7 @@ import Layout from "../../layouts/Layout.astro";
         a.href = workspaceHref(report.orgId, report.id, ownerSafe);
         a.dataset.route = "";
         a.textContent = manageReportsSearchBy === "id" ? `${report.tema || report.id} · ${reportSearchId(report)}` : report.tema || report.id;
+        const isAndroid = report.purpose === "android_registration";
         const isWebsite = report.purpose === "website_registration";
         const badgeText = websiteRegistrationHint(report.orgId, report.id, report.purpose);
         const meta = document.createElement("span");
@@ -876,15 +910,21 @@ import Layout from "../../layouts/Layout.astro";
         const assign = document.createElement("button");
         assign.type = "button";
         assign.className = "btn";
-        assign.textContent = isWebsite ? "Website registration defaults" : "Add as website registration";
+        assign.textContent = isAndroid
+          ? "Android registration defaults"
+          : isWebsite
+            ? "Website registration defaults"
+            : "Add as website registration";
         assign.dataset.assignOrg = report.orgId;
         assign.dataset.assignReport = report.id;
         assign.dataset.reportName = report.tema || report.id;
         assign.dataset.reportPurpose = report.purpose || "other";
-        if (isWebsite) {
+        if (isAndroid) {
+          assign.title = "Update the Android package and default section/subsection";
+        } else if (isWebsite) {
           assign.title = "Update hosts and default section/subsection for this website registration";
         } else {
-          assign.title = "Add as website registration (keeps existing ones) and set Connector defaults";
+          assign.title = "Register this report for a website or an Android app";
         }
         const hist = document.createElement("button");
         hist.type = "button";
@@ -917,6 +957,7 @@ import Layout from "../../layouts/Layout.astro";
       const access = await fetchEreportAccess();
       if (access.status === 200) {
         websiteRegistrations = access.data.websiteRegistrations || [];
+        androidRegistrations = access.data.androidRegistrations || [];
       }
       await loadAllReports();
       paintManageReports();
@@ -927,21 +968,52 @@ import Layout from "../../layouts/Layout.astro";
     let assignOrgId = "";
     let assignReportId = "";
     let assignIsWebsite = false;
+    let assignIsAndroid = false;
     let assignPayloadSections: AssignSection[] = [];
 
-    const syncAssignDialogLabels = (isWebsite: boolean) => {
-      assignIsWebsite = isWebsite;
-      const title = isWebsite ? "Website registration defaults" : "Add as website registration";
+    const assignPlatform = (): "website" | "android" => {
+      const select = root.querySelector("[data-assign-platform]");
+      return select instanceof HTMLSelectElement && select.value === "android" ? "android" : "website";
+    };
+
+    const syncAssignPlatformFields = () => {
+      const platform = assignPlatform();
+      const hostsLabel = root.querySelector("[data-assign-hosts-label]");
+      const packageLabel = root.querySelector("[data-assign-package-label]");
+      if (hostsLabel instanceof HTMLElement) hostsLabel.hidden = platform === "android";
+      if (packageLabel instanceof HTMLElement) packageLabel.hidden = platform !== "android";
+      const registered = platform === "android" ? assignIsAndroid : assignIsWebsite;
+      const title =
+        platform === "android"
+          ? registered
+            ? "Android registration defaults"
+            : "Register for Android"
+          : registered
+            ? "Website registration defaults"
+            : "Add as website registration";
       const titleEl = root.querySelector("[data-assign-title]");
       if (titleEl instanceof HTMLElement) titleEl.textContent = title;
       const saveBtn = root.querySelector("[data-assign-save]");
       if (saveBtn instanceof HTMLButtonElement) saveBtn.textContent = title;
       const hintEl = root.querySelector("[data-assign-hint]");
       if (hintEl instanceof HTMLElement) {
-        hintEl.textContent = isWebsite
-          ? "Update connector hosts and default section/subsection for this website registration."
-          : "Adds this report as a website registration (does not demote others) and sets Connector section/subsection defaults.";
+        hintEl.textContent =
+          platform === "android"
+            ? "Registers this report for an Android app (package name) and sets Connector section/subsection defaults."
+            : registered
+              ? "Update connector hosts and default section/subsection for this website registration."
+              : "Adds this report as a website registration (does not demote others) and sets Connector section/subsection defaults.";
       }
+    };
+
+    const syncAssignDialogLabels = (purpose: string) => {
+      assignIsWebsite = purpose === "website_registration";
+      assignIsAndroid = purpose === "android_registration";
+      const platformSelect = root.querySelector("[data-assign-platform]");
+      if (platformSelect instanceof HTMLSelectElement) {
+        platformSelect.value = assignIsAndroid ? "android" : "website";
+      }
+      syncAssignPlatformFields();
     };
 
     const fillAssignGroupSelect = (sectionId: string, preferredGroupId = "") => {
@@ -977,7 +1049,7 @@ import Layout from "../../layouts/Layout.astro";
         purpose ||
         allReports.find((r) => r.orgId === orgId && r.id === reportId)?.purpose ||
         "";
-      syncAssignDialogLabels(knownPurpose === "website_registration");
+      syncAssignDialogLabels(knownPurpose);
       const nameEl = root.querySelector("[data-assign-report-name]");
       if (nameEl instanceof HTMLElement) nameEl.textContent = reportName;
       const hostsInput = root.querySelector("[data-assign-hosts]");
@@ -1005,8 +1077,16 @@ import Layout from "../../layouts/Layout.astro";
       const sections = ((res.data.payload as { sections?: AssignSection[] } | undefined)?.sections || []) as AssignSection[];
       assignPayloadSections = sections;
       const meta = res.data.meta;
-      const isWebsite = meta?.purpose === "website_registration" || assignIsWebsite;
-      syncAssignDialogLabels(isWebsite);
+      const resolvedPurpose = meta?.purpose === "android_registration" || assignIsAndroid
+        ? "android_registration"
+        : meta?.purpose === "website_registration" || assignIsWebsite
+          ? "website_registration"
+          : String(meta?.purpose || "");
+      syncAssignDialogLabels(resolvedPurpose);
+      const packageInput = root.querySelector("[data-assign-package]");
+      if (packageInput instanceof HTMLInputElement) {
+        packageInput.value = String(meta?.androidPackage || androidPackageFor(orgId, reportId) || "");
+      }
       if (hostsInput instanceof HTMLInputElement) {
         const fromMeta = formatConnectorHosts(meta?.connectorHosts);
         const fromAccess = formatConnectorHosts(hostsForReport(orgId, reportId));
@@ -1124,6 +1204,7 @@ import Layout from "../../layouts/Layout.astro";
       canCreate = Boolean(access.status === 200 && access.data.canCreate);
       ownerSafe = access.data.ownerSafe || "";
       websiteRegistrations = access.status === 200 ? access.data.websiteRegistrations || [] : [];
+      androidRegistrations = access.status === 200 ? access.data.androidRegistrations || [] : [];
       const hint = root.querySelector("[data-create-hint]");
       if (hint instanceof HTMLElement) hint.hidden = canCreate;
       root.querySelectorAll("[data-needs-create]").forEach((node) => {
@@ -1675,21 +1756,35 @@ import Layout from "../../layouts/Layout.astro";
       fillAssignGroupSelect(select.value);
     });
 
+    root.querySelector("[data-assign-platform]")?.addEventListener("change", () => {
+      syncAssignPlatformFields();
+    });
+
     root.querySelector("[data-assign-save]")?.addEventListener("click", () => {
       void (async () => {
         if (!assignOrgId || !assignReportId) return;
         const sectionSelect = root.querySelector("[data-assign-section]");
         const groupSelect = root.querySelector("[data-assign-group]");
         const hostsInput = root.querySelector("[data-assign-hosts]");
+        const packageInput = root.querySelector("[data-assign-package]");
         const statusEl = root.querySelector("[data-assign-status]");
         const sectionId = sectionSelect instanceof HTMLSelectElement ? sectionSelect.value : "";
         const groupId = groupSelect instanceof HTMLSelectElement ? groupSelect.value : "";
+        const platform = assignPlatform();
         const connectorHosts =
           hostsInput instanceof HTMLInputElement ? parseConnectorHosts(hostsInput.value) : [];
+        const androidPackage = packageInput instanceof HTMLInputElement ? packageInput.value.trim() : "";
         if (!sectionId || !groupId) {
           if (statusEl instanceof HTMLElement) {
             statusEl.hidden = false;
             statusEl.textContent = "Select a section and subsection.";
+          }
+          return;
+        }
+        if (platform === "android" && !ANDROID_PACKAGE.test(androidPackage)) {
+          if (statusEl instanceof HTMLElement) {
+            statusEl.hidden = false;
+            statusEl.textContent = "Enter an Android package like com.example.app.";
           }
           return;
         }
@@ -1703,15 +1798,16 @@ import Layout from "../../layouts/Layout.astro";
           sectionId,
           groupId,
           assign: true,
-          connectorHosts,
+          platform,
+          ...(platform === "android" ? { androidPackage } : { connectorHosts }),
         });
         if (saveBtn instanceof HTMLButtonElement) saveBtn.disabled = false;
         if (res.status !== 200) {
           if (statusEl instanceof HTMLElement) {
-            statusEl.textContent = res.data.message || "Could not save website registration.";
+            statusEl.textContent = res.data.message || "Could not save registration.";
           }
           showErrorModal({
-            message: String(res.data.message || "Could not save website registration."),
+            message: String(res.data.message || "Could not save registration."),
             requestId: String(res.data.request_id || res.requestId || ""),
             details: String(res.data.error || `HTTP ${res.status}`),
           });
@@ -1719,11 +1815,16 @@ import Layout from "../../layouts/Layout.astro";
         }
         const dialog = root.querySelector("[data-assign-dialog]");
         if (dialog instanceof HTMLDialogElement) dialog.close();
+        const savedAndroid = platform === "android";
         setBanner(
           root,
-          assignIsWebsite
-            ? "Website registration defaults saved."
-            : "Report added as website registration.",
+          savedAndroid
+            ? assignIsAndroid
+              ? "Android registration defaults saved."
+              : "Report registered for Android."
+            : assignIsWebsite
+              ? "Website registration defaults saved."
+              : "Report added as website registration.",
           "ok",
         );
         await refreshManageReports();

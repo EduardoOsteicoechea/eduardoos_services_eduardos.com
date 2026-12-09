@@ -88,12 +88,13 @@ func (a *App) ereportAccessHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	list := a.listWebsiteRegistrations(user.ID)
 	out := map[string]any{
-		"canCreate":             ok,
-		"ownerUserId":           user.ID,
-		"ownerSafe":             displayOwnerSafe(user.Email),
-		"ownerEmail":            user.Email,
-		"websiteRegistrations":  list,
-		"websiteRegistration":   nil,
+		"canCreate":            ok,
+		"ownerUserId":          user.ID,
+		"ownerSafe":            displayOwnerSafe(user.Email),
+		"ownerEmail":           user.Email,
+		"websiteRegistrations": list,
+		"websiteRegistration":  nil,
+		"androidRegistrations": a.listAndroidRegistrations(user.ID),
 	}
 	if active := resolveActiveWebsiteRegistration(r, list); active.ReportID != "" {
 		out["websiteRegistration"] = active
@@ -143,10 +144,10 @@ func (a *App) ereportGetOrgsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	a.auditEvent(r, "ereport_orgs_list", "ok", user.ID)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"ownerUserId":    user.ID,
-		"ownerSafe":      displayOwnerSafe(user.Email),
-		"orgs":           idx.Orgs,
-		"recentReports":  recent,
+		"ownerUserId":   user.ID,
+		"ownerSafe":     displayOwnerSafe(user.Email),
+		"orgs":          idx.Orgs,
+		"recentReports": recent,
 	})
 }
 
@@ -649,6 +650,8 @@ func (a *App) ereportSiteConnectorHandler(w http.ResponseWriter, r *http.Request
 		SectionID      string   `json:"sectionId"`
 		GroupID        string   `json:"groupId"`
 		ConnectorHosts []string `json:"connectorHosts"`
+		Platform       string   `json:"platform"`
+		AndroidPackage string   `json:"androidPackage"`
 	}
 	if !a.decodeEreportJSON(w, r, &body) {
 		return
@@ -674,7 +677,21 @@ func (a *App) ereportSiteConnectorHandler(w http.ResponseWriter, r *http.Request
 	}
 	now := nowRFC3339()
 	if assign {
-		meta.Purpose = ereportPurposeWebsite
+		switch strings.ToLower(strings.TrimSpace(body.Platform)) {
+		case "android":
+			pkg, pkgOK := normalizeAndroidPackage(body.AndroidPackage)
+			if !pkgOK {
+				a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+				return
+			}
+			meta.Purpose = ereportPurposeAndroid
+			meta.AndroidPackage = pkg
+		case "website":
+			meta.Purpose = ereportPurposeWebsite
+			meta.AndroidPackage = ""
+		default:
+			meta.Purpose = ereportPurposeWebsite
+		}
 	}
 	meta.ConnectorSectionID = sectionID
 	meta.ConnectorGroupID = groupID

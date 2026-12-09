@@ -23,7 +23,7 @@ export type OrgCard = {
   updatedAt?: string;
 };
 
-export type EreportPurpose = "website_registration" | "other";
+export type EreportPurpose = "website_registration" | "android_registration" | "other";
 
 export type WebsiteRegistrationBinding = {
   orgId: string;
@@ -32,6 +32,15 @@ export type WebsiteRegistrationBinding = {
   sectionId?: string;
   groupId?: string;
   connectorHosts?: string[];
+};
+
+export type AndroidRegistrationBinding = {
+  orgId: string;
+  reportId: string;
+  tema?: string;
+  sectionId?: string;
+  groupId?: string;
+  androidPackage?: string;
 };
 
 export type ReportCard = {
@@ -58,6 +67,7 @@ export type EreportMeta = {
   connectorSectionId?: string;
   connectorGroupId?: string;
   connectorHosts?: string[];
+  androidPackage?: string;
   orgId: string;
   ownerUserId?: string;
   ownerEmail?: string;
@@ -109,6 +119,7 @@ export function fetchEreportAccess() {
     ownerUserId?: string;
     websiteRegistration?: WebsiteRegistrationBinding | null;
     websiteRegistrations?: WebsiteRegistrationBinding[] | null;
+    androidRegistrations?: AndroidRegistrationBinding[] | null;
   }>("/ereport/access");
 }
 
@@ -190,7 +201,14 @@ export function deleteOrgReport(orgId: string, reportId: string) {
 export function patchReportSiteConnector(
   orgId: string,
   reportId: string,
-  body: { sectionId: string; groupId: string; assign?: boolean; connectorHosts?: string[] },
+  body: {
+    sectionId: string;
+    groupId: string;
+    assign?: boolean;
+    connectorHosts?: string[];
+    platform?: "website" | "android";
+    androidPackage?: string;
+  },
 ) {
   return apiRequest<{ meta?: EreportMeta; websiteRegistration?: WebsiteRegistrationBinding }>(
     `/ereport/orgs/${orgId}/reports/${reportId}/site-connector`,
